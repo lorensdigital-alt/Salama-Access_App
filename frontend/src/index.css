@@ -1,0 +1,215 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Segoe UI", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
+  --color-safepath-navy: #0b1f3a;
+  --color-safepath-blue: #123f8f;
+  --color-safepath-teal: #0f766e;
+  --color-safepath-surface: #f6f8fb;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #f6f8fb;
+    color: #0f172a;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  :focus-visible {
+    outline-width: 2px;
+    outline-style: solid;
+    outline-color: #123f8f;
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: #99f6e4;
+    color: #0b1f3a;
+  }
+}
+
+/* Leaflet base safety: keep map panes below dialogs and match the design system. */
+.leaflet-container {
+  z-index: 0;
+  isolation: isolate;
+  background: #eef4ff;
+  font-family: var(--font-sans);
+}
+
+.leaflet-control-attribution {
+  border-radius: 0.5rem 0 0 0;
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: #475569;
+  font-size: 10px;
+}
+
+.leaflet-control-attribution a {
+  color: #123f8f;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 0.875rem;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
+}
+
+.leaflet-popup-content {
+  margin: 0.75rem 0.9rem;
+  line-height: 1.45;
+}
+
+.safepath-marker {
+  background: transparent;
+  border: 0;
+}
+
+.safepath-marker-wrap {
+  position: relative;
+  display: block;
+  width: 34px;
+  height: 42px;
+  filter: drop-shadow(0 4px 6px rgba(15, 23, 42, 0.28));
+}
+
+.safepath-marker-pulse {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  width: 32px;
+  height: 32px;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  background: rgba(220, 38, 38, 0.28);
+  animation: safepath-marker-pulse 2s ease-out infinite;
+}
+
+@keyframes safepath-marker-pulse {
+  0% {
+    opacity: 0.7;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+  70% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.8);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .safepath-marker-pulse {
+    display: none;
+  }
+}
+
+/* Persisted accessibility preferences are applied by AccessibilitySettingsProvider. */
+html[data-text-scale='125'] { font-size: 125%; }
+html[data-text-scale='150'] { font-size: 150%; }
+html[data-text-scale='175'] { font-size: 175%; }
+
+html[data-reduce-motion='true'] {
+  scroll-behavior: auto !important;
+}
+
+html[data-reduce-motion='true'] *,
+html[data-reduce-motion='true'] *::before,
+html[data-reduce-motion='true'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-reduce-motion='true'] .safepath-marker-pulse,
+html[data-reduce-motion='true'] .animate-ping {
+  display: none;
+}
+
+html[data-large-targets='true'] :is(button, a[href], input, select, textarea, summary) {
+  min-height: 48px;
+}
+
+html[data-large-targets='true'] :is(button, a[href]):focus-visible {
+  outline-width: 3px !important;
+}
+
+html[data-high-contrast='true'] body {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+
+html[data-high-contrast='true'] :is(button, a[href], input, select, textarea, summary) {
+  border-color: #000000 !important;
+  color: #000000 !important;
+}
+
+html[data-high-contrast='true'] :is(button, a[href], input, select, textarea, summary):focus-visible {
+  outline-color: #000000 !important;
+  outline-width: 4px !important;
+}
+
+html[data-high-contrast='true'] [class*='text-slate-'],
+html[data-high-contrast='true'] [class*='text-teal-'],
+html[data-high-contrast='true'] [class*='text-red-'],
+html[data-high-contrast='true'] [class*='text-blue-'],
+html[data-high-contrast='true'] [class*='text-emerald-'],
+html[data-high-contrast='true'] [class*='text-amber-'] {
+  color: #000000 !important;
+}
+
+html[data-high-contrast='true'] [class*='border-'] {
+  border-color: #000000 !important;
+}
+
+html[data-high-contrast='true'] [class*='bg-red-'],
+html[data-high-contrast='true'] [class*='bg-[#0b1f3a]'],
+html[data-high-contrast='true'] [class*='bg-[#123f8f]'] {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+
+html[data-high-contrast='true'] [class*='bg-red-'] * {
+  color: #ffffff !important;
+}
+
+html[data-high-contrast='true'] [class*='bg-teal-'],
+html[data-high-contrast='true'] [class*='bg-emerald-'],
+html[data-high-contrast='true'] [class*='bg-blue-'],
+html[data-high-contrast='true'] [class*='bg-slate-50'] {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+
+html[data-high-contrast='true'] .safepath-marker-pulse {
+  display: none;
+}

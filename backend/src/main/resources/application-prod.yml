@@ -1,0 +1,6 @@
+# Production refuses the development JWT secret at startup.
+# Set DB_URL, DB_USERNAME, DB_PASSWORD, and JWT_SECRET in the environment.
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
