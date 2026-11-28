@@ -2,11 +2,11 @@ spring:
   config:
     import: optional:file:.env[.properties],optional:file:backend/.env[.properties]
   application:
-    name: safepath
+    name: salama-access
   datasource:
-    url: ${DB_URL:jdbc:mysql://localhost:3306/safepath?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=utf8}
-    username: ${DB_USERNAME:safepath}
-    password: ${DB_PASSWORD:safepath}
+    url: ${DB_URL:jdbc:mysql://localhost:3306/salama_access?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=utf8}
+    username: ${DB_USERNAME:salama_access}
+    password: ${DB_PASSWORD:salama_access}
   jpa:
     hibernate:
       ddl-auto: ${JPA_DDL_AUTO:update}
@@ -23,12 +23,12 @@ spring:
       max-request-size: 16777216B
 
 server:
-  port: ${SERVER_PORT:8080}
+  port: ${PORT:${SERVER_PORT:8080}}
   error:
     include-message: never
     include-binding-errors: never
 
-safepath:
+salama-access:
   jwt:
     secret: ${JWT_SECRET:dev-only-change-me-32-byte-minimum!!}
     expiration-ms: ${JWT_EXPIRATION_MS:86400000}
@@ -40,25 +40,25 @@ safepath:
     responder-email: ${BOOTSTRAP_RESPONDER_EMAIL:}
     responder-password: ${BOOTSTRAP_RESPONDER_PASSWORD:}
   ai:
-    enabled: ${SAFEPATH_AI_ENABLED:false}
-    api-key: ${SAFEPATH_AI_API_KEY:}
-    base-url: ${SAFEPATH_AI_BASE_URL:https://api.openai.com/v1}
-    model: ${SAFEPATH_AI_MODEL:gpt-4o-mini}
-    timeout-ms: ${SAFEPATH_AI_TIMEOUT_MS:3000}
-    max-output-tokens: ${SAFEPATH_AI_MAX_OUTPUT_TOKENS:300}
+    enabled: ${SALAMA_ACCESS_AI_ENABLED:false}
+    api-key: ${SALAMA_ACCESS_AI_API_KEY:}
+    base-url: ${SALAMA_ACCESS_AI_BASE_URL:https://api.openai.com/v1}
+    model: ${SALAMA_ACCESS_AI_MODEL:gpt-4o-mini}
+    timeout-ms: ${SALAMA_ACCESS_AI_TIMEOUT_MS:3000}
+    max-output-tokens: ${SALAMA_ACCESS_AI_MAX_OUTPUT_TOKENS:300}
   floor-plans:
-    dir: ${SAFEPATH_FLOOR_PLAN_DIR:/tmp/safepath/floor-plans}
-    max-bytes: ${SAFEPATH_FLOOR_PLAN_MAX_BYTES:15728640}
-    pdf-render-dpi: ${SAFEPATH_FLOOR_PLAN_PDF_RENDER_DPI:110}
+    dir: ${SALAMA_ACCESS_FLOOR_PLAN_DIR:/tmp/salama-access/floor-plans}
+    max-bytes: ${SALAMA_ACCESS_FLOOR_PLAN_MAX_BYTES:15728640}
+    pdf-render-dpi: ${SALAMA_ACCESS_FLOOR_PLAN_PDF_RENDER_DPI:110}
   guidance:
-    enabled: ${SAFEPATH_GUIDANCE_ENABLED:true}
-    sensor-mode: ${SAFEPATH_SENSOR_MODE:SIMULATED}
-    demo-guidance-enabled: ${SAFEPATH_DEMO_GUIDANCE_ENABLED:true}
+    enabled: ${SALAMA_ACCESS_GUIDANCE_ENABLED:true}
+    sensor-mode: ${SALAMA_ACCESS_SENSOR_MODE:SIMULATED}
+    demo-guidance-enabled: ${SALAMA_ACCESS_DEMO_GUIDANCE_ENABLED:true}
   demo:
-    enabled: ${SAFEPATH_DEMO_ENABLED:true}
-    password: ${SAFEPATH_DEMO_PASSWORD:Demo123!}
-    admin-email: ${SAFEPATH_DEMO_ADMIN_EMAIL:admin@zetech.demo}
-    responder-email: ${SAFEPATH_DEMO_RESPONDER_EMAIL:responder@zetech.demo}
-    first-occupant-email: ${SAFEPATH_DEMO_FIRST_OCCUPANT_EMAIL:amina.otieno@zetech.demo}
-    second-occupant-email: ${SAFEPATH_DEMO_SECOND_OCCUPANT_EMAIL:brian.kimani@zetech.demo}
-    third-occupant-email: ${SAFEPATH_DEMO_THIRD_OCCUPANT_EMAIL:chloe.mwangi@zetech.demo}
+    enabled: ${SALAMA_ACCESS_DEMO_ENABLED:true}
+    password: ${SALAMA_ACCESS_DEMO_PASSWORD:Demo123!}
+    admin-email: ${SALAMA_ACCESS_DEMO_ADMIN_EMAIL:admin@zetech.demo}
+    responder-email: ${SALAMA_ACCESS_DEMO_RESPONDER_EMAIL:responder@zetech.demo}
+    first-occupant-email: ${SALAMA_ACCESS_DEMO_FIRST_OCCUPANT_EMAIL:amina.otieno@zetech.demo}
+    second-occupant-email: ${SALAMA_ACCESS_DEMO_SECOND_OCCUPANT_EMAIL:brian.kimani@zetech.demo}
+    third-occupant-email: ${SALAMA_ACCESS_DEMO_THIRD_OCCUPANT_EMAIL:chloe.mwangi@zetech.demo}
