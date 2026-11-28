@@ -1,0 +1,796 @@
+================================================================================
+SALAMA ACCESS - INCLUSIVE EMERGENCY RESPONSE APP
+================================================================================
+COMBINED USER & DEVELOPER MANUAL
+================================================================================
+
+Version: 0.1.0-SNAPSHOT
+Backend: Java 25 + Spring Boot 3.5.16 (Maven)
+Frontend: React 19 + Vite 7 (npm)
+Database: MySQL 8.4
+Real-time: WebSocket / STOMP
+
+--------------------------------------------------------------------------------
+TABLE OF CONTENTS
+--------------------------------------------------------------------------------
+1.  ABOUT SALAMA ACCESS
+2.  SYSTEM ARCHITECTURE
+3.  USER GUIDE
+    3.1  Getting Started
+    3.2  Roles & Permissions
+    3.3  Authentication
+    3.4  Dashboard (Individual / Responder / Admin)
+    3.5  Buildings & Floors
+    3.6  Evacuation Points
+    3.7  Activating an Emergency
+    3.8  Guidance & Evacuation Routes
+    3.9  Assistance Requests
+    3.10 Floor Plans (Upload / Verify / Approve)
+    3.11 Procedures (Fire / Medical / Security)
+    3.12 Hazard Events (Simulated)
+    3.13 Accessible Instructions
+    3.14 Real-time Notifications
+    3.15 Demo Accounts
+4.  DEVELOPER GUIDE
+    4.1  Repository Layout
+    4.2  Backend Module
+    4.3  Frontend Module
+    4.4  Configuration (.env & application.yml)
+    4.5  Database Setup
+    4.6  Build & Test Commands
+    4.7  Running the Servers Locally
+    4.8  API Endpoints Overview
+    4.9  WebSocket / STOMP Events
+    4.10 CORS & Proxy
+    4.11 Key Design Decisions
+    4.12 Troubleshooting
+5.  SECURITY & DATA HANDLING
+6.  VERSION HISTORY
+
+================================================================================
+1. ABOUT SALAMA ACCESS
+================================================================================
+
+Salama Access is an inclusive emergency response application designed to help
+building occupants and responders coordinate evacuations during simulated or
+real emergencies. It places accessibility at the core: every evacuation route,
+guidance step, and assistance request accounts for mobility, visual, and audio
+needs.
+
+The application is a full-stack stack:
+
+  - Backend:  Spring Boot REST API + WebSocket message broker (Java 25)
+  - Frontend: Vite + React 19 SPA (TypeScript, Tailwind CSS 4)
+  - Database: MySQL 8.4 (JPA / Hibernate)
+  - Auth:     JWT (stateless, bearer tokens)
+  - Real-time: STOMP over WebSocket (/ws) with SimpleBroker
+
+Key capabilities:
+
+  - Multi-role access: Individual occupant, Responder, Administrator
+  - Building & floor management with evacuation points
+  - Emergency activation with severity levels
+  - Deterministic evacuation guidance & route recalculation
+  - Assistance requests (wheelchair, visual alerts, audio instructions)
+  - Floor-plan upload, verification, and approval workflow
+  - Approved evacuation procedures per incident type
+  - Simulated hazard injection (blockages) with route recalculation
+  - Accessible, text-first instructions (deterministic fallback)
+  - Real-time WebSocket notifications for incidents, requests, guidance
+
+================================================================================
+2. SYSTEM ARCHITECTURE
+================================================================================
+
+                                +------------------+
+                                |   React Client   |
+                                |  (Vite, port 5173)|
+                                +--------+---------+
+                                         | HTTP /api
+                                         | WS   /ws
+                                         v
+                                +------------------+
+                                |  Spring Boot     |
+                                |  (port 8080)     |
+                                +--------+---------+
+                                         | JDBC
+                                         v
+                                +------------------+
+                                |   MySQL 8.4      |
+                                |  (port 3307/3306)|
+                                +------------------+
+
+Backend packages (com.salamaaccess.backend):
+
+  controller   - REST controllers (@RequestMapping /api/v1/...)
+  dto          - Request / response DTOs and records
+  entity       - JPA entities (@Entity)
+  repository   - Spring Data JPA repositories
+  service      - Business logic services
+  config       - Security, CORS, WebSocket, OpenAPI, properties
+  security     - JWT filter, service, entry points, handlers
+  websocket    - STOMP broker, event publisher, real-time bridge
+  exception    - Global exception handler, custom exceptions
+  enums        - Domain enums (Role, IncidentType, Status, ...)
+
+Frontend source (frontend/src/):
+
+  components/  - Reusable UI and domain components
+  pages/       - Route-level pages (dashboards, login, register, ...)
+  contexts/    - React context providers (auth, accessibility, realtime)
+  hooks/       - Custom hooks (useHealth, usePolling, ...)
+  services/    - API client modules (axios, STOMP)
+  types/       - TypeScript domain types
+  utils/       - Helper utilities
+
+================================================================================
+3. USER GUIDE
+================================================================================
+
+--------------------------------------------------------------------------------
+3.1 GETTING STARTED
+--------------------------------------------------------------------------------
+
+1.  Make sure both servers are running:
+        Backend:  http://localhost:8080
+        Frontend: http://localhost:5173
+2.  Open the frontend URL in a browser.
+3.  Register a new account or log in with an existing one.
+4.  After login, you are redirected to your role-based dashboard.
+
+--------------------------------------------------------------------------------
+3.2 ROLES & PERMISSIONS
+--------------------------------------------------------------------------------
+
+  ROLE_INDIVIDUAL  - Building occupant. Can view own assistance requests,
+                     read own guidance sessions, receive accessible instructions.
+
+  ROLE_RESPONDER   - Emergency responder. Can read all buildings, occupants,
+                     assistance requests, guidance sessions, summaries.
+                     Can acknowledge, start, and confirm assistance.
+                     Can resolve incidents.
+
+  ROLE_ADMIN       - Administrator. Full access: manage buildings, floors,
+                     evacuation points, procedures, floor plans (upload,
+                     verify, approve), activate emergencies, inject hazards,
+                     manage users (bootstrap accounts).
+
+--------------------------------------------------------------------------------
+3.3 AUTHENTICATION
+--------------------------------------------------------------------------------
+
+Endpoints (public):
+
+  POST /api/v1/auth/register   - Create a new account (email, password, role)
+  POST /api/v1/auth/login      - Login (email, password) -> returns JWT token
+  GET  /api/v1/auth/me         - Returns the authenticated user's profile
+
+All other endpoints require a valid Bearer JWT in the Authorization header.
+Tokens expire after JWT_EXPIRATION_MS (default 24 hours).
+
+--------------------------------------------------------------------------------
+3.4 DASHBOARD
+--------------------------------------------------------------------------------
+
+Each role has a dedicated dashboard:
+
+  IndividualDashboard   - Personal assistance requests, own guidance sessions,
+                          accessible instructions for assigned building.
+
+  ResponderDashboard    - Pending assistance requests, responder guidance queue,
+                          incident summaries, ability to acknowledge/start/
+                          confirm assistance and resolve incidents.
+
+  AdminDashboard        - Building management, emergency activation, hazard
+                          injection, floor-plan approval, procedure management,
+                          user oversight.
+
+--------------------------------------------------------------------------------
+3.5 BUILDINGS & FLOORS
+--------------------------------------------------------------------------------
+
+Admin can create buildings with name, address, coordinates, and evacuation
+information. Each building has floors (numbered, e.g. Ground=0, First=1,
+Third=3). Floors carry evacuation points and floor plans.
+
+Endpoints:
+
+  GET    /api/v1/buildings                 - List buildings
+  GET    /api/v1/buildings/{id}            - Building detail (floors, points)
+  POST   /api/v1/buildings                 - Create building (admin)
+  GET    /api/v1/buildings/{id}/floors     - List floors
+  GET    /api/v1/buildings/{id}/evacuation-points
+  GET    /api/v1/buildings/{id}/occupants  - Registered occupants (responder)
+
+--------------------------------------------------------------------------------
+3.6 EVACUATION POINTS
+--------------------------------------------------------------------------------
+
+Evacuation points are marked locations on a floor:
+
+  - EMERGENCY_EXIT
+  - ACCESSIBLE_EXIT
+  - REFUGE_AREA
+  - ASSEMBLY_POINT
+
+Each point has normalized coordinates (0..1), type, label, and instructions.
+Points are seeded as SIMULATED / UNVERIFIED until approved.
+
+--------------------------------------------------------------------------------
+3.7 ACTIVATING AN EMERGENCY
+--------------------------------------------------------------------------------
+
+An administrator activates an emergency on a specific floor:
+
+  POST /api/v1/emergencies
+  Body: { buildingId, floorId, title, description, incidentType, severity }
+
+Incident types: FIRE, MEDICAL, OTHER, SECURITY
+Severities:     LOW, MODERATE, CRITICAL
+
+Activation creates:
+  - An EmergencyIncident (status ACTIVE)
+  - Three auto-generated assistance requests for registered occupants
+  - Guidance sessions for affected occupants
+  - WebSocket events (INCIDENT_ACTIVATED, ASSISTANCE_REQUEST_CREATED x3,
+    GUIDANCE_SESSION_CREATED x3)
+
+Only one active emergency per building/floor at a time.
+
+--------------------------------------------------------------------------------
+3.8 GUIDANCE & EVACUATION ROUTES
+--------------------------------------------------------------------------------
+
+Guidance sessions are deterministic (no LLM by default). Each session carries:
+
+  - outcome           (EVACUATE_INDEPENDENTLY, EVACUATE_WITH_ASSISTANCE,
+                      MOVE_TO_DESIGNATED_REFUGE, FOLLOW_SHELTER_PROCEDURE,
+                      HUMAN_RESPONSE_REQUIRED)
+  - ruleId            (deterministic rule that produced the outcome)
+  - locationProvenance (MANUALLY_REPORTED)
+  - safetyNotice
+  - activeRoute       (ordered steps with instructions, edge IDs)
+
+Endpoints:
+
+  GET  /api/v1/guidance/sessions/{id}        - Read own session (individual)
+  GET  /api/v1/responder/guidance-sessions   - Responder queue (all sessions)
+  POST /api/v1/guidance/sessions/{id}/recalculate - Recalc after hazard
+  POST /api/v1/guidance/sessions/{id}/sos    - Escalate session (SOS)
+  GET  /api/v1/guidance/sessions/{id}/audit  - Append-only decision audit
+
+--------------------------------------------------------------------------------
+3.9 ASSISTANCE REQUESTS
+--------------------------------------------------------------------------------
+
+Assistance requests are auto-generated during emergency activation and can also
+be created manually by an individual.
+
+Requirements include: WHEELCHAIR_ASSISTANCE, VISUAL_ALERTS, AUDIO_INSTRUCTIONS.
+
+Lifecycle:
+
+  OUTSTANDING -> ACKNOWLEDGED (responder) -> ASSISTANCE_IN_PROGRESS ->
+  ASSISTANCE_CONFIRMED
+
+Endpoints:
+
+  GET  /api/v1/assistance-requests/me        - My requests (individual)
+  GET  /api/v1/assistance-requests/pending   - Pending (responder)
+  GET  /api/v1/assistance-requests           - All (responder/admin)
+  PATCH /api/v1/assistance-requests/{id}/acknowledge
+  PATCH /api/v1/assistance-requests/{id}/status   (body: { status })
+  PATCH /api/v1/assistance-requests/{id}/notes    (body: { notes })
+
+Duplicate requests for the same incident are rejected (409).
+
+--------------------------------------------------------------------------------
+3.10 FLOOR PLANS (UPLOAD / VERIFY / APPROVE)
+--------------------------------------------------------------------------------
+
+Floor plans document a floor's layout. Workflow:
+
+  DRAFT        - Uploaded by admin, not yet verified
+  VERIFIED     - Verified by admin
+  APPROVED     - Approved, usable for navigation & guidance
+
+Endpoints:
+
+  GET    /api/v1/floors/{id}/floor-plans           - List plans for a floor
+  GET    /api/v1/floor-plans/{id}                    - Get a plan
+  GET    /api/v1/floor-plans/{id}/file               - Download plan file
+  POST   /api/v1/admin/floor-plans                   - Upload (admin, multipart)
+  POST   /api/v1/admin/floor-plans/{id}/verify       - Verify (admin)
+  POST   /api/v1/admin/floor-plans/{id}/approve      - Approve (admin)
+
+Constraints:
+
+  - Max file size: 15 MiB
+  - Approved plans are immutable; upload a new version to edit
+  - Only APPROVED plans carry normalized coordinates & document type
+
+--------------------------------------------------------------------------------
+3.11 PROCEDURES (FIRE / MEDICAL / SECURITY)
+--------------------------------------------------------------------------------
+
+Approved evacuation procedures define what to do per incident type:
+
+  - assistedEvacuationProcedure
+  - refugeProcedure
+  - shelterProcedure
+  - prohibitedActions
+
+Versions are tracked per building + incident type. Draft procedures can be
+edited; approved procedures are immutable.
+
+Endpoints:
+
+  GET  /api/v1/buildings/{id}/procedures                 - List procedures
+  POST /api/v1/admin/buildings/{id}/procedures           - Create draft (admin)
+  PATCH /api/v1/admin/procedures/{id}                    - Update draft (admin)
+
+--------------------------------------------------------------------------------
+3.12 HAZARD EVENTS (SIMULATED)
+--------------------------------------------------------------------------------
+
+Admins can inject simulated hazards (e.g. BLOCKAGE) on a navigation edge.
+Hazards trigger route recalculation for affected guidance sessions.
+
+Endpoints:
+
+  POST   /api/v1/admin/hazards                    - Inject hazard (admin)
+  POST   /api/v1/admin/hazards/{id}/clear         - Clear hazard (admin)
+
+All hazard data is explicitly labelled SIMULATED.
+
+--------------------------------------------------------------------------------
+3.13 ACCESSIBLE INSTRUCTIONS
+--------------------------------------------------------------------------------
+
+Accessible, text-first evacuation instructions per building. By default uses a
+deterministic fallback transformer (no AI key required). AI can be enabled via
+SALAMA_ACCESS_AI_ENABLED=true + SALAMA_ACCESS_AI_API_KEY.
+
+Endpoints:
+
+  GET  /api/v1/accessible-instructions/status     - Provider status
+  POST /api/v1/accessible-instructions/buildings/{id}  - Transform instructions
+
+Output includes: simplified text, numbered steps, audio-ready text, and
+alternative formats. All output is labelled fallback-used and avoids invented
+routes or safety claims.
+
+--------------------------------------------------------------------------------
+3.14 REAL-TIME NOTIFICATIONS
+--------------------------------------------------------------------------------
+
+WebSocket (STOMP) endpoint: ws://localhost:8080/ws
+
+Subscribe to: /topic/emergencies
+
+Published event types:
+
+  - INCIDENT_ACTIVATED
+  - ASSISTANCE_REQUEST_CREATED
+  - GUIDANCE_SESSION_CREATED
+  - ASSISTANCE_STATUS_CHANGED
+  - ASSISTANCE_NOTES_ADDED
+  - INCIDENT_RESOLVED
+
+Connect with Authorization: Bearer <jwt> header.
+
+--------------------------------------------------------------------------------
+3.15 DEMO ACCOUNTS
+--------------------------------------------------------------------------------
+
+Seeded on startup (dev profile, SALAMA_ACCESS_DEMO_ENABLED=true):
+
+  admin@zetech.demo    / Demo123!   (ADMIN)
+  responder@zetech.demo / Demo123!  (RESPONDER)
+  amina.otieno@zetech.demo / Demo123! (INDIVIDUAL)
+  brian.kimani@zetech.demo / Demo123! (INDIVIDUAL)
+  chloe.mwangi@zetech.demo / Demo123! (INDIVIDUAL)
+
+Bootstrap accounts (from .env, optional):
+
+  BOOTSTRAP_ADMIN_EMAIL / BOOTSTRAP_ADMIN_PASSWORD
+  BOOTSTRAP_RESPONDER_EMAIL / BOOTSTRAP_RESPONDER_PASSWORD
+
+================================================================================
+4. DEVELOPER GUIDE
+================================================================================
+
+--------------------------------------------------------------------------------
+4.1 REPOSITORY LAYOUT
+--------------------------------------------------------------------------------
+
+/home/loren/Hack2/salama-access/
+  backend/                 Spring Boot Maven module
+    pom.xml
+    src/main/java/...      Backend source
+    src/main/resources/
+      application.yml      Spring configuration
+      application-prod.yml Prod overrides
+    src/test/java/...      Unit & integration tests
+    .env                   Local environment (gitignored, NOT committed)
+    .env.example           Example environment file (committed)
+    .idea/                 IntelliJ config (gitignored)
+  frontend/                Vite/React module
+    package.json
+    package-lock.json
+    vite.config.ts
+    tsconfig.json
+    src/                   React source
+    dist/                  Build output (gitignored)
+    node_modules/          Dependencies (gitignored)
+    .env.development       Vite dev env (committed)
+    .env.example           Example env (committed)
+    acceptance.mjs         Live acceptance test (Node + STOMP)
+    browser-acceptance.mjs Browser acceptance test
+  .gitignore               Git ignore rules
+  README.md                Project README
+  docs/                    Architecture, API, implementation plan, screenshots
+  MANUAL.txt               This manual (committed, NOT gitignored)
+
+--------------------------------------------------------------------------------
+4.2 BACKEND MODULE
+--------------------------------------------------------------------------------
+
+Build tool: Maven 3.9.13
+JDK: Java 25 (OpenJDK 25.0.5.1)
+Spring Boot: 3.5.16
+
+Key properties in pom.xml:
+  <java.version>25</java.version>
+  <jjwt.version>0.12.6</jjwt.version>
+  <springdoc.version>2.8.9</springdoc.version>
+
+Starters used:
+
+  - spring-boot-starter-web
+  - spring-boot-starter-data-jpa
+  - spring-boot-starter-security
+  - spring-boot-starter-validation
+  - spring-boot-starter-websocket
+  - spring-boot-starter-test
+  - spring-security-test
+  - springdoc-openapi-starter-webmvc-ui
+  - jjwt-api / jjwt-impl / jjwt-jackson
+  - mysql-connector-j (runtime)
+  - h2 (test scope)
+
+Tests run against H2 in-memory (application-test.yml), so MySQL is not
+required for `mvn clean test`.
+
+--------------------------------------------------------------------------------
+4.3 FRONTEND MODULE
+--------------------------------------------------------------------------------
+
+Package manager: npm 11.16.0
+Node.js: v24.18.0
+Vite: 7.3.8
+React: 19.2.0
+TypeScript: 5.9.3
+Tailwind CSS: 4.1.17
+
+Key dependencies:
+
+  - @stomp/stompjs 7.5.0   (WebSocket client)
+  - axios 1.13.2           (HTTP client)
+  - leaflet 1.9.4          (Maps)
+  - lucide-react 0.555.0   (Icons)
+  - react-router-dom 7.9.6 (Routing)
+  - recharts 2.15.4        (Charts)
+
+Scripts:
+
+  npm run dev          - Start Vite dev server (port 5173)
+  npm run build        - TypeScript check + Vite production build
+  npm run preview      - Preview production build
+  npm run verify:api   - Run acceptance.mjs against live backend
+  npm run verify:browser - Run browser acceptance test
+
+--------------------------------------------------------------------------------
+4.4 CONFIGURATION (.env & application.yml)
+--------------------------------------------------------------------------------
+
+Backend configuration lives in backend/src/main/resources/application.yml.
+All values are overridable via environment variables (see ${VAR:default}
+placeholders).
+
+Create backend/.env from backend/.env.example:
+
+  SPRING_PROFILES_ACTIVE=dev
+  SERVER_PORT=8080
+  DB_URL=jdbc:mysql://localhost:3307/salama_access?...
+  DB_USERNAME=salama-access
+  DB_PASSWORD=salama-access
+  JPA_DDL_AUTO=update
+  JWT_SECRET=<32-byte-minimum>
+  JWT_EXPIRATION_MS=86400000
+  CORS_ALLOWED_ORIGINS=http://localhost:5173
+  BOOTSTRAP_ADMIN_EMAIL=admin@salamaaccess.local
+  BOOTSTRAP_ADMIN_PASSWORD=Admin123!
+  BOOTSTRAP_RESPONDER_EMAIL=responder@salamaaccess.local
+  BOOTSTRAP_RESPONDER_PASSWORD=Responder123!
+  SALAMA_ACCESS_DEMO_ENABLED=true
+  SALAMA_ACCESS_DEMO_PASSWORD=Demo123!
+  SALAMA_ACCESS_AI_ENABLED=false
+  ...
+
+The .env file is gitignored and must NOT be committed.
+
+IntelliJ auto-loading: application.yml includes
+  spring.config.import: optional:file:.env[.properties],
+                        optional:file:backend/.env[.properties]
+
+Frontend dev config: frontend/.env.development
+
+  VITE_API_BASE_URL=/api
+  VITE_BACKEND_TARGET=http://localhost:8080
+
+Vite proxy (vite.config.ts): /api and /ws are proxied to the backend,
+with the Origin header dropped so same-origin requests are not treated as
+cross-origin.
+
+--------------------------------------------------------------------------------
+4.5 DATABASE SETUP
+--------------------------------------------------------------------------------
+
+Option A - Standalone MySQL (used in this setup, port 3307):
+
+  mysqld --initialize-insecure --datadir=/tmp/kilo/mysql-data \
+         --log-error=/tmp/kilo/mysql-err.log
+  mysqld --datadir=/tmp/kilo/mysql-data --port=3307 \
+         --socket=/tmp/kilo/mysql.sock --daemonize
+  mysql --socket=/tmp/kilo/mysql.sock -u root -e "
+    CREATE DATABASE salama_access CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+    CREATE USER 'salama_access'@'localhost' IDENTIFIED BY 'salama_access';
+    GRANT ALL PRIVILEGES ON salama_access.* TO 'salama_access'@'localhost';
+    FLUSH PRIVILEGES;"
+
+Option B - System MySQL (port 3306):
+
+  Change DB_URL in backend/.env from localhost:3307 to localhost:3306.
+  Create database and user with equivalent credentials.
+
+Schema: JPA/Hibernate with ddl-auto=update (dev). Tables are created on
+startup. Demo data (Zetech University building, floors, occupants, procedures,
+floor plans, guidance rules) is seeded by DemoDataInitializer.
+
+--------------------------------------------------------------------------------
+4.6 BUILD & TEST COMMANDS
+--------------------------------------------------------------------------------
+
+Backend:
+
+  cd backend
+  export PATH=/tmp/kilo/maven/apache-maven-3.9.13/bin:$PATH
+  mvn clean test              # Compile + run all tests (H2, 53 tests)
+  mvn spring-boot:run         # Run backend (needs .env exported + MySQL)
+
+Frontend:
+
+  cd frontend
+  npm install                 # Install dependencies
+  npm run build               # TypeScript + production build
+  npm run dev                 # Start dev server on :5173
+
+Live acceptance (requires both servers running):
+
+  cd frontend
+  node acceptance.mjs         # 65 checks: auth, DB, WS, CORS, full workflow
+
+--------------------------------------------------------------------------------
+4.7 RUNNING THE SERVERS LOCALLY
+--------------------------------------------------------------------------------
+
+1. Start MySQL (port 3307 or 3306).
+2. Create salama_access database + salama-access user.
+3. Export backend/.env into the shell:
+       set -a; . backend/.env; set +a
+4. Start backend:
+       cd backend && mvn spring-boot:run
+   Health check: curl http://localhost:8080/api/health
+5. Start frontend:
+       cd frontend && npm run dev
+   App: http://localhost:5173
+
+Ports: 8080 (backend), 5173 (frontend), 3307 (MySQL standalone).
+
+--------------------------------------------------------------------------------
+4.8 API ENDPOINTS OVERVIEW
+--------------------------------------------------------------------------------
+
+Auth:
+  POST   /api/v1/auth/register
+  POST   /api/v1/auth/login
+  GET    /api/v1/auth/me
+
+Health:
+  GET    /api/health
+
+Buildings:
+  GET    /api/v1/buildings
+  GET    /api/v1/buildings/{id}
+  POST   /api/v1/buildings                    (admin)
+  GET    /api/v1/buildings/{id}/floors
+  GET    /api/v1/buildings/{id}/evacuation-points
+  GET    /api/v1/buildings/{id}/occupants     (responder)
+  GET    /api/v1/buildings/{id}/procedures
+
+Floors:
+  GET    /api/v1/floors/{id}/floor-plans
+  GET    /api/v1/floors/{id}/navigation-graph
+
+Emergencies:
+  GET    /api/v1/emergencies/{id}
+  GET    /api/v1/emergencies/{id}/summary
+  GET    /api/v1/emergencies/{id}/updates
+  POST   /api/v1/emergencies                  (admin)
+  PATCH  /api/v1/emergencies/{id}/resolve     (responder)
+
+Guidance:
+  GET    /api/v1/guidance/sessions/{id}
+  GET    /api/v1/emergencies/{id}/guidance-sessions
+  GET    /api/v1/responder/guidance-sessions
+  POST   /api/v1/guidance/sessions/{id}/recalculate
+  POST   /api/v1/guidance/sessions/{id}/sos
+  GET    /api/v1/guidance/sessions/{id}/audit
+
+Assistance:
+  GET    /api/v1/assistance-requests/me
+  GET    /api/v1/assistance-requests/pending
+  GET    /api/v1/assistance-requests
+  GET    /api/v1/assistance-requests/{id}
+  PATCH  /api/v1/assistance-requests/{id}/acknowledge
+  PATCH  /api/v1/assistance-requests/{id}/status
+  PATCH  /api/v1/assistance-requests/{id}/notes
+
+Floor plans:
+  GET    /api/v1/floor-plans/{id}
+  GET    /api/v1/floor-plans/{id}/file
+  POST   /api/v1/admin/floor-plans            (admin, multipart)
+  POST   /api/v1/admin/floor-plans/{id}/verify
+  POST   /api/v1/admin/floor-plans/{id}/approve
+
+Hazards:
+  POST   /api/v1/admin/hazards                (admin)
+  POST   /api/v1/admin/hazards/{id}/clear     (admin)
+
+Accessible instructions:
+  GET    /api/v1/accessible-instructions/status
+  POST   /api/v1/accessible-instructions/buildings/{id}
+
+Full OpenAPI docs available at http://localhost:8080/swagger-ui/index.html
+when springdoc is enabled.
+
+--------------------------------------------------------------------------------
+4.9 WEBSOCKET / STOMP EVENTS
+--------------------------------------------------------------------------------
+
+Endpoint: ws://localhost:8080/ws
+Connect headers: Authorization: Bearer <jwt>
+Subscription destination: /topic/emergencies
+
+Message broker: SimpleBroker (in-memory, /topic and /queue)
+Application prefix: /app
+
+Event flow during an emergency activation:
+
+  1. Client subscribes to /topic/emergencies
+  2. Admin POSTs /api/v1/emergencies
+  3. Server persists incident, creates 3 assistance requests + 3 guidance sessions
+  4. Server publishes WebSocket events:
+     - INCIDENT_ACTIVATED (1)
+     - ASSISTANCE_REQUEST_CREATED (3)
+     - GUIDANCE_SESSION_CREATED (3)
+  5. On status changes / notes:
+     - ASSISTANCE_STATUS_CHANGED
+     - ASSISTANCE_NOTES_ADDED
+  6. On resolution:
+     - INCIDENT_RESOLVED
+
+--------------------------------------------------------------------------------
+4.10 CORS & PROXY
+--------------------------------------------------------------------------------
+
+Backend CORS is configured from CORS_ALLOWED_ORIGINS (default
+http://localhost:5173). Credentials are enabled, so "*" is not allowed.
+
+Vite dev server proxies /api and /ws to http://localhost:8080 and strips the
+Origin header, so browser same-origin requests are accepted by the backend
+without CORS preflight issues.
+
+If the backend is exposed directly (not via Vite proxy), add the exact browser
+origin to CORS_ALLOWED_ORIGINS.
+
+--------------------------------------------------------------------------------
+4.11 KEY DESIGN DECISIONS
+--------------------------------------------------------------------------------
+
+- Deterministic guidance: No LLM by default. Decisions come from encoded rules,
+  ensuring reproducible, auditable evacuation outcomes. AI is opt-in.
+- Accessibility first: Every route, guidance step, and assistance request
+  accounts for wheelchair, visual, and audio needs. Accessible exits and
+  refuge areas are modelled explicitly.
+- Immutable approved artifacts: Approved floor plans and procedures cannot be
+  edited; new versions must be uploaded/created.
+- Simulated hazards: Hazard injection is labelled SIMULATED; no real sensors
+  are integrated. The sensor adapter rejects IOT_SENSOR events.
+- Test isolation: Integration tests use H2 in-memory, independent of MySQL.
+- Version tracking: Procedures and guidance routes carry version numbers for
+  auditability.
+
+--------------------------------------------------------------------------------
+4.12 TROUBLESHOOTING
+--------------------------------------------------------------------------------
+
+Problem: Backend fails to start with "Row size too large" (MySQL)
+  Cause: Too many wide varchar columns on one table.
+  Fix: Convert wide varchar columns to @Lob (done for EvacuationProcedure).
+
+Problem: Backend fails with "accessible" SQL syntax error
+  Cause: "accessible" is a reserved keyword in MySQL 8.4.
+  Fix: Rename column to is_accessible (done for GuidanceStep).
+
+Problem: Communications link failure / Connection refused
+  Cause: MySQL not running or wrong port in DB_URL.
+  Fix: Start MySQL on port 3307 (standalone) or 3306 (system). Verify
+  DB_URL in backend/.env matches. Test: mysql -h 127.0.0.1 -P 3307 ...
+
+Problem: Frontend build fails on TypeScript
+  Cause: Strict TS settings (noUnusedLocals, noUnusedParameters).
+  Fix: Remove unused variables/parameters, then re-run npm run build.
+
+Problem: CORS error from browser
+  Cause: Frontend origin not in CORS_ALLOWED_ORIGINS, or request bypasses
+  Vite proxy.
+  Fix: Add http://localhost:5173 to CORS_ALLOWED_ORIGINS or ensure requests
+  go through the Vite dev server.
+
+Problem: WebSocket connection fails
+  Cause: Wrong WS URL or missing Authorization header.
+  Fix: Connect to ws://localhost:8080/ws with
+  Authorization: Bearer <jwt>. Via Vite, use /ws (proxied).
+
+================================================================================
+5. SECURITY & DATA HANDLING
+--------------------------------------------------------------------------------
+
+- Authentication: JWT bearer tokens, stateless.
+- Passwords: Never stored or logged in plain text. BCrypt hashing.
+- Error responses: Generic messages (include-message: never) to avoid leaking
+  internals.
+- CORS: Credentials enabled; wildcard origin disallowed.
+- Secrets: JWT_SECRET and DB credentials live in backend/.env (gitignored).
+  Never commit .env.
+- AI: AI key is backend-only and never sent to the browser. Deterministic
+  fallback used when SALAMA_ACCESS_AI_ENABLED=false.
+- Audit: Guidance decision audit is append-only. Assistance status changes and
+  notes are recorded in the emergency timeline.
+- Simulation: All demo/hazard data is explicitly labelled SIMULATED. No real
+  incidents are triggered.
+
+================================================================================
+6. VERSION HISTORY
+--------------------------------------------------------------------------------
+
+v0.1.0-SNAPSHOT (2026-11)
+  - Initial release scaffold
+  - Java 25 + Spring Boot 3.5.16 backend
+  - React 19 + Vite 7 frontend
+  - MySQL 8.4 database
+  - JWT auth, role-based access (Individual / Responder / Admin)
+  - WebSocket STOMP real-time notifications
+  - Emergency activation, guidance, assistance requests
+  - Floor-plan upload/verify/approve workflow
+  - Approved evacuation procedures per incident type
+  - Simulated hazard injection & route recalculation
+  - Accessible deterministic instructions
+  - 53 backend tests passing; frontend build clean
+  - 65-check live acceptance suite passing
+
+================================================================================
+END OF MANUAL
+================================================================================
