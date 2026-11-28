@@ -19,11 +19,11 @@ export function Brand({
     <Link
       to={to}
       className={cn("inline-flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4", className)}
-      aria-label="SafePath home"
+      aria-label="Salama Access home"
     >
       <img src={logo} alt="" className={cn("shrink-0 rounded-xl", sizeClasses)} />
       <span className={cn("font-bold tracking-tight", textClasses, variant === "light" ? "text-white" : "text-slate-950")}>
-        SafePath
+        Salama Access
       </span>
     </Link>
   );

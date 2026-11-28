@@ -29,7 +29,7 @@ import { useToast } from "../contexts/ToastContext";
 import { usePolling } from "../hooks/usePolling";
 import { getApiErrorMessage } from "../services/api";
 import { guidanceService } from "../services/guidance";
-import { assistanceService, emergencyService } from "../services/safepath";
+import { assistanceService, emergencyService } from "../services/salama-access";
 import type {
   AssistanceRequestResponse,
   AssistanceStatus,
@@ -167,7 +167,7 @@ export function ResponderGuidancePage() {
       <section className="rounded-2xl border border-teal-200 bg-teal-50 p-4" role="status">
         <p className="flex items-start gap-2 text-sm font-bold leading-6 text-teal-950">
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          SIMULATED guidance support. SafePath supplements official procedures and is not an autonomous safety authority.
+          SIMULATED guidance support. Salama Access supplements official procedures and is not an autonomous safety authority.
           Text instructions are authoritative; maps are visual supplements.
         </p>
       </section>

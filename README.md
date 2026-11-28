@@ -1,12 +1,12 @@
-# SafePath
+# Salama Access
 
 **Inclusive emergency response, coordinated.**
 
-SafePath connects people with disabilities, building administrators, and emergency responders so assistance can be requested, triaged, and delivered during an emergency.
+Salama Access connects people with disabilities, building administrators, and emergency responders so assistance can be requested, triaged, and delivered during an emergency.
 
 > ## ⚠️ Safety notice
 >
-> **SafePath supplements, and never replaces, official building evacuation procedures and qualified emergency personnel.** This is a hackathon demo: every alarm, sensor event, hazard, floor plan, occupant location, and route is **SIMULATED / UNVERIFIED**. No real sensors or live detection are integrated. AI-assisted text is a labelled communication aid only — **no LLM makes evacuation decisions, selects routes, or declares an area safe**. Always follow on-site instructions and qualified responders.
+> **Salama Access supplements, and never replaces, official building evacuation procedures and qualified emergency personnel.** This is a hackathon demo: every alarm, sensor event, hazard, floor plan, occupant location, and route is **SIMULATED / UNVERIFIED**. No real sensors or live detection are integrated. AI-assisted text is a labelled communication aid only — **no LLM makes evacuation decisions, selects routes, or declares an area safe**. Always follow on-site instructions and qualified responders.
 
 This repository contains the Spring Boot backend — authentication, accessibility profiles, building/floor/evacuation-point management, emergency incidents, the assistance-request workflow, approved floor-plan and procedure management, deterministic evacuation guidance, and responsible AI-assisted accessible instructions — documented with OpenAPI/Swagger — and the React frontend for all three roles: individuals, administrators, and emergency responders. The frontend includes a landing page, authentication, role dashboards, a responder command center, building/floor/evacuation-point management, accessible floor plans, a floor-plan editor and guidance screens, persisted display settings, and incident detail timelines.
 
@@ -43,7 +43,7 @@ The full request flow, ER diagram, and safety gates are drawn in [docs/ARCHITECT
 ## Repository layout
 
 ```
-safepath/
+salama-access/
 ├── backend/        Spring Boot API
 ├── frontend/       React + Vite SPA
 ├── docs/           Architecture, ER diagram, API reference, screenshots, implementation plan
@@ -54,7 +54,7 @@ safepath/
 Backend packages:
 
 ```
-com.safepath.backend/
+com.salamaaccess.backend/
 ├── config/         Security, CORS, JPA auditing, WebSocket, bootstrap and demo seeding
 ├── controller/     REST controllers
 ├── dto/            Request and response records
@@ -124,19 +124,19 @@ These three new routes are also available as top-level aliases without the `/app
 ### 1. Create the database
 
 ```sql
-CREATE DATABASE safepath
+CREATE DATABASE salama_access
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
-CREATE USER 'safepath'@'localhost' IDENTIFIED BY 'safepath';
-GRANT ALL PRIVILEGES ON safepath.* TO 'safepath'@'localhost';
+CREATE USER 'salama_access'@'localhost' IDENTIFIED BY 'salama_access';
+GRANT ALL PRIVILEGES ON salama_access.* TO 'salama_access'@'localhost';
 FLUSH PRIVILEGES;
 ```
 
 ### 2. Configure and run the backend
 
 ```bash
-cd safepath/backend
+cd salama-access/backend
 cp .env.example .env
 ```
 
@@ -158,9 +158,9 @@ The API starts on `http://localhost:8080`.
 Self-registration always creates an `INDIVIDUAL` account. To create a privileged account, set the bootstrap variables before the first start:
 
 ```bash
-export BOOTSTRAP_ADMIN_EMAIL=admin@safepath.local
+export BOOTSTRAP_ADMIN_EMAIL=admin@salamaaccess.local
 export BOOTSTRAP_ADMIN_PASSWORD='ChangeMe123!'
-export BOOTSTRAP_RESPONDER_EMAIL=responder@safepath.local
+export BOOTSTRAP_RESPONDER_EMAIL=responder@salamaaccess.local
 export BOOTSTRAP_RESPONDER_PASSWORD='ChangeMe123!'
 mvn spring-boot:run
 ```
@@ -172,12 +172,12 @@ Both the email and the password must be set for an account to be created; passwo
 If MySQL is not available, run the backend against in-memory H2 in MySQL compatibility mode. Data resets when the process stops. The test classpath supplies the H2 driver:
 
 ```bash
-cd safepath/backend
-SPRING_APPLICATION_JSON='{"spring":{"datasource":{"url":"jdbc:h2:mem:safepath;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE","driver-class-name":"org.h2.Driver","username":"sa","password":""},"jpa":{"hibernate":{"ddl-auto":"create-drop"}}}}' \
+cd salama-access/backend
+SPRING_APPLICATION_JSON='{"spring":{"datasource":{"url":"jdbc:h2:mem:salama_access;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE","driver-class-name":"org.h2.Driver","username":"sa","password":""},"jpa":{"hibernate":{"ddl-auto":"create-drop"}}}}' \
 mvn spring-boot:run -Dspring-boot.run.useTestClasspath=true
 ```
 
-The demo initializer seeds the TechSavanna scenario on startup under the local/default profile (`SAFEPATH_DEMO_ENABLED=true`, but it is disabled in `test` and `prod`). Open `http://localhost:8080/api/health` and expect `{"status":"UP","service":"safepath-backend"}`. Demo accounts:
+The demo initializer seeds the TechSavanna scenario on startup under the local/default profile (`SALAMA_ACCESS_DEMO_ENABLED=true`, but it is disabled in `test` and `prod`). Open `http://localhost:8080/api/health` and expect `{"status":"UP","service":"salama-access-backend"}`. Demo accounts:
 
 | Role | Email | Password |
 | --- | --- | --- |
@@ -196,7 +196,7 @@ Swagger UI is available at `http://localhost:8080/swagger-ui.html` and the raw s
 In a second terminal:
 
 ```bash
-cd safepath/frontend
+cd salama-access/frontend
 cp .env.example .env.development
 npm install
 npm run dev
@@ -209,7 +209,7 @@ The app starts on `http://localhost:5173`. The default `.env.development` uses a
 Only expose Vite; the backend stays private on localhost. Point the tunnel at port `5173`:
 
 ```bash
-cd safepath/frontend
+cd salama-access/frontend
 npm run dev
 cloudflared tunnel --url http://localhost:5173
 ```
@@ -244,14 +244,14 @@ The LLM is never asked to choose an outcome, route, or safety claim at any step.
 Backend:
 
 ```bash
-cd safepath/backend
+cd salama-access/backend
 mvn test
 ```
 
 Frontend:
 
 ```bash
-cd safepath/frontend
+cd salama-access/frontend
 npm run build
 ```
 
@@ -259,7 +259,7 @@ Health check (with the backend running):
 
 ```bash
 curl http://localhost:8080/api/health
-# {"status":"UP","service":"safepath-backend"}
+# {"status":"UP","service":"salama-access-backend"}
 ```
 
 The backend test suite uses H2 in MySQL compatibility mode, so `mvn test` does not require a running MySQL server.
@@ -272,9 +272,9 @@ All backend secrets and environment-specific values come from environment variab
 
 | Variable | Default | Notes |
 | --- | --- | --- |
-| `DB_URL` | `jdbc:mysql://localhost:3306/safepath?...` | MySQL JDBC URL |
-| `DB_USERNAME` | `safepath` | Database user |
-| `DB_PASSWORD` | `safepath` | Database password |
+| `DB_URL` | `jdbc:mysql://localhost:3306/salama_access?...` | MySQL JDBC URL |
+| `DB_USERNAME` | `salama-access` | Database user |
+| `DB_PASSWORD` | `salama-access` | Database password |
 | `JPA_DDL_AUTO` | `update` | Use `validate` outside local development |
 | `JWT_SECRET` | dev-only placeholder | Must be at least 32 bytes |
 | `JWT_EXPIRATION_MS` | `86400000` | Token lifetime in milliseconds |
@@ -283,25 +283,25 @@ All backend secrets and environment-specific values come from environment variab
 | `BOOTSTRAP_ADMIN_PASSWORD` | unset | Optional first administrator password (min 8 chars) |
 | `BOOTSTRAP_RESPONDER_EMAIL` | unset | Optional first responder email |
 | `BOOTSTRAP_RESPONDER_PASSWORD` | unset | Optional first responder password (min 8 chars) |
-| `SAFEPATH_DEMO_ENABLED` | `true` | Seed the labelled TechSavanna scenario (disabled for `test` and `prod`) |
-| `SAFEPATH_DEMO_PASSWORD` | `Demo123!` | Password for the seeded demo accounts |
-| `SAFEPATH_DEMO_ADMIN_EMAIL` | `admin@zetech.demo` | Seeded administrator email |
-| `SAFEPATH_DEMO_RESPONDER_EMAIL` | `responder@zetech.demo` | Seeded responder email |
-| `SAFEPATH_DEMO_FIRST_OCCUPANT_EMAIL` | `amina.otieno@zetech.demo` | Seeded wheelchair/mobility occupant |
-| `SAFEPATH_DEMO_SECOND_OCCUPANT_EMAIL` | `brian.kimani@zetech.demo` | Seeded visual-alerts occupant |
-| `SAFEPATH_DEMO_THIRD_OCCUPANT_EMAIL` | `chloe.mwangi@zetech.demo` | Seeded audio-instructions occupant |
-| `SAFEPATH_FLOOR_PLAN_DIR` | `/tmp/safepath/floor-plans` | Local storage root for uploaded floor-plan files |
-| `SAFEPATH_FLOOR_PLAN_MAX_BYTES` | `15728640` | Maximum upload size (15 MiB) |
-| `SAFEPATH_FLOOR_PLAN_PDF_RENDER_DPI` | `110` | Hint for PDF preview clients; browser previews vary |
-| `SAFEPATH_GUIDANCE_ENABLED` | `true` | Enable deterministic guidance on activation (disabled in `test` to preserve event counts) |
-| `SAFEPATH_SENSOR_MODE` | `SIMULATED` | Simulation only; the configured adapter rejects `IOT_SENSOR` events |
-| `SAFEPATH_DEMO_GUIDANCE_ENABLED` | `true` | Seed the approved plan/graph/procedure, reported locations, and simulated hazard; no incident at startup |
-| `SAFEPATH_AI_ENABLED` | `false` | Enable the optional external LLM; when false the deterministic fallback is used |
-| `SAFEPATH_AI_API_KEY` | unset | Provider key, read only by the backend; never sent to the browser or status endpoint |
-| `SAFEPATH_AI_BASE_URL` | `https://api.openai.com/v1` | OpenAI-compatible base URL; `/chat/completions` is appended server-side |
-| `SAFEPATH_AI_MODEL` | `gpt-4o-mini` | Model identifier for the optional provider |
-| `SAFEPATH_AI_TIMEOUT_MS` | `3000` | Provider request timeout; failures fall back deterministically |
-| `SAFEPATH_AI_MAX_OUTPUT_TOKENS` | `300` | Output-token ceiling for the model request |
+| `SALAMA_ACCESS_DEMO_ENABLED` | `true` | Seed the labelled TechSavanna scenario (disabled for `test` and `prod`) |
+| `SALAMA_ACCESS_DEMO_PASSWORD` | `Demo123!` | Password for the seeded demo accounts |
+| `SALAMA_ACCESS_DEMO_ADMIN_EMAIL` | `admin@zetech.demo` | Seeded administrator email |
+| `SALAMA_ACCESS_DEMO_RESPONDER_EMAIL` | `responder@zetech.demo` | Seeded responder email |
+| `SALAMA_ACCESS_DEMO_FIRST_OCCUPANT_EMAIL` | `amina.otieno@zetech.demo` | Seeded wheelchair/mobility occupant |
+| `SALAMA_ACCESS_DEMO_SECOND_OCCUPANT_EMAIL` | `brian.kimani@zetech.demo` | Seeded visual-alerts occupant |
+| `SALAMA_ACCESS_DEMO_THIRD_OCCUPANT_EMAIL` | `chloe.mwangi@zetech.demo` | Seeded audio-instructions occupant |
+| `SALAMA_ACCESS_FLOOR_PLAN_DIR` | `/tmp/salama-access/floor-plans` | Local storage root for uploaded floor-plan files |
+| `SALAMA_ACCESS_FLOOR_PLAN_MAX_BYTES` | `15728640` | Maximum upload size (15 MiB) |
+| `SALAMA_ACCESS_FLOOR_PLAN_PDF_RENDER_DPI` | `110` | Hint for PDF preview clients; browser previews vary |
+| `SALAMA_ACCESS_GUIDANCE_ENABLED` | `true` | Enable deterministic guidance on activation (disabled in `test` to preserve event counts) |
+| `SALAMA_ACCESS_SENSOR_MODE` | `SIMULATED` | Simulation only; the configured adapter rejects `IOT_SENSOR` events |
+| `SALAMA_ACCESS_DEMO_GUIDANCE_ENABLED` | `true` | Seed the approved plan/graph/procedure, reported locations, and simulated hazard; no incident at startup |
+| `SALAMA_ACCESS_AI_ENABLED` | `false` | Enable the optional external LLM; when false the deterministic fallback is used |
+| `SALAMA_ACCESS_AI_API_KEY` | unset | Provider key, read only by the backend; never sent to the browser or status endpoint |
+| `SALAMA_ACCESS_AI_BASE_URL` | `https://api.openai.com/v1` | OpenAI-compatible base URL; `/chat/completions` is appended server-side |
+| `SALAMA_ACCESS_AI_MODEL` | `gpt-4o-mini` | Model identifier for the optional provider |
+| `SALAMA_ACCESS_AI_TIMEOUT_MS` | `3000` | Provider request timeout; failures fall back deterministically |
+| `SALAMA_ACCESS_AI_MAX_OUTPUT_TOKENS` | `300` | Output-token ceiling for the model request |
 | `SERVER_PORT` | `8080` | API port |
 | `VITE_API_BASE_URL` | `/api` | Browser-facing API base; keep relative so requests use the Vite proxy/tunnel |
 | `VITE_BACKEND_TARGET` | `http://localhost:8080` | Server-side Vite dev-proxy target; not a browser URL |
@@ -309,7 +309,7 @@ All backend secrets and environment-specific values come from environment variab
 
 The `prod` profile sets `ddl-auto: validate`, refuses to start with the development JWT secret, and never seeds demo data.
 
-AI credentials are optional. With `SAFEPATH_AI_ENABLED=false` (the default), `GET /api/v1/accessible-instructions/status` reports `deterministic-fallback` and all transformations run locally. If an external provider is enabled, its suggestion is accepted only after a server-side safety gate confirms that it preserves the approved concepts and adds no routes, numbers, or safety claims; otherwise the deterministic result is returned. The key is never included in an API response, frontend bundle, log line, or error message.
+AI credentials are optional. With `SALAMA_ACCESS_AI_ENABLED=false` (the default), `GET /api/v1/accessible-instructions/status` reports `deterministic-fallback` and all transformations run locally. If an external provider is enabled, its suggestion is accepted only after a server-side safety gate confirms that it preserves the approved concepts and adds no routes, numbers, or safety claims; otherwise the deterministic result is returned. The key is never included in an API response, frontend bundle, log line, or error message.
 
 The evacuation guidance screens introduce no new domain-specific frontend variables; they reuse `VITE_API_BASE_URL`, `VITE_WS_URL`, and the dev-only `VITE_BACKEND_TARGET` proxy setting and render only server-persisted, labelled results.
 
@@ -381,7 +381,7 @@ The full ER diagram and relationship explanations are in [docs/ARCHITECTURE.md](
 - Floor-plan upload, graph editing, verification/approval, procedure approval, sensor intake, simulated fire, and hazard injection require `ADMIN` (with building ownership where applicable).
 - Draft graphs are available only to the owning administrator; operational graph reads require the active approved plan and hash. Guidance sessions and audits are readable by the session owner or `ADMIN`/`RESPONDER`; recalculation requires `ADMIN`/`RESPONDER`.
 - Uploads are untrusted: extension, MIME type, and magic bytes must agree; files are stored under generated keys and streamed only through authenticated endpoints.
-- Emergency activation, resolution, cancellation, and incident updates require `ADMIN` or `RESPONDER`.
+- Emergency activation requires `ADMIN` only; resolution, cancellation, and incident updates require `ADMIN` or `RESPONDER`.
 - Assistance requests can be created by any authenticated user for an `ACTIVE` emergency. Pending/detail/acknowledge/status operations for responders require `ADMIN` or `RESPONDER`; an individual can only read their own requests.
 - CORS allowlist from `CORS_ALLOWED_ORIGINS`; include the exact tunnel origin when sharing via Cloudflare. Credentials are enabled, so `*` is rejected and no cookie settings are involved.
 - Startup checks enforce a 32-byte minimum JWT secret and block the dev secret in production.
@@ -419,7 +419,7 @@ Full request/response documentation is in [docs/API.md](docs/API.md). Swagger UI
 | `POST`/`DELETE` | `/api/v1/buildings/{id}/occupants/me` | Authenticated | Register or remove the caller's occupancy link |
 | `GET` | `/api/v1/buildings/{id}/occupants` | `ADMIN`, `RESPONDER` | Occupants with accessibility context |
 | `GET` | `/api/v1/users/me/buildings` | Authenticated | Buildings linked to the caller |
-| `POST` | `/api/v1/emergencies` | `ADMIN`, `RESPONDER` | Activate an emergency |
+| `POST` | `/api/v1/emergencies` | `ADMIN` | Activate an emergency |
 | `GET` | `/api/v1/emergencies/active` | Authenticated | List active emergencies |
 | `GET` | `/api/v1/emergencies` | Authenticated | Incident history, optional `?status=` |
 | `GET` | `/api/v1/emergencies/{id}` | Authenticated | Incident detail with timeline |
@@ -487,7 +487,7 @@ WebSocket handshake: `/ws` · STOMP topic: `/topic/emergencies` (JWT required on
 ## Testing
 
 ```bash
-cd safepath/backend
+cd salama-access/backend
 mvn test
 ```
 
@@ -498,7 +498,7 @@ Last executed result for this increment: **backend `mvn test`: 53 tests, 0 failu
 With the demo stack running (backend on `:8080`, Vite on `:5173`, and headless Chrome with CDP on `:9222`), the live verification scripts exercise the complete demo workflow:
 
 ```bash
-cd safepath/frontend
+cd salama-access/frontend
 npm run verify:api      # REST + STOMP end-to-end
 npm run verify:browser  # CDP browser workflow
 ```
@@ -506,6 +506,14 @@ npm run verify:browser  # CDP browser workflow
 `verify:api` covers the original activation/deduplication/assistance/AI/WebSocket flow plus approved-plan upload and graph reads, simulated activation, guidance sessions and steps, hazard injection/recalculation, and responder updates: **65/65 checks passed**. `verify:browser` drives the UI through the original workflow plus the floor-plan editor, guidance screen accessibility, provenance badge, SOS, hazard-triggered route change or escalation, and responder guidance dashboard: **50/50 checks passed**. Both create and resolve a new simulated incident per run.
 
 ---
+
+## Known limitations
+
+- **Live updates are filtered in the browser, not on the server.** The backend publishes every event to the shared `/topic/emergencies` STOMP topic. The frontend hides events that are not relevant to the signed-in user, but a signed-in user could still receive events meant for other people over the socket. Server-side filtering of subscriptions is planned.
+- Routes, locations, and hazards are computed over labelled, administrator-approved demo data. They are **SIMULATED / UNVERIFIED** and are not physically verified.
+- No real sensors, ambulances, hospitals, or emergency services are connected.
+- No offline capability; the app requires network access.
+- No certification or compliance claim is made.
 
 ## Status
 

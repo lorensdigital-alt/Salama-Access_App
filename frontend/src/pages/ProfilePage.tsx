@@ -9,7 +9,7 @@ import { Modal } from "../components/ui/Modal";
 import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
 import { getApiErrorMessage, getFieldErrors, isNotFound } from "../services/api";
-import { profileService } from "../services/safepath";
+import { profileService } from "../services/salama-access";
 import type { AccessibilityProfileRequest, AccessibilityProfileResponse, AccessibilityRequirement } from "../types/domain";
 import { ACCESSIBILITY_REQUIREMENTS } from "../utils/domain";
 import { formatDateTime } from "../utils/format";
@@ -142,7 +142,7 @@ export function ProfilePage() {
       <PageHeader
         eyebrow="Accessibility"
         title="Accessibility profile"
-        description="Tell SafePath what helps you most. These requirements are attached to assistance requests and shared only with authorized responders."
+        description="Tell Salama Access what helps you most. These requirements are attached to assistance requests and shared only with authorized responders."
         actions={
           profile ? (
             <Button variant="secondary" onClick={() => setConfirmDelete(true)} icon={<Trash2 className="h-4 w-4" aria-hidden="true" />}>

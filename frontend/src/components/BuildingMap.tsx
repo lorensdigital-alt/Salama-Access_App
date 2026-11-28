@@ -13,13 +13,13 @@ interface BuildingMapProps {
 
 function markerIcon(active: boolean, selected: boolean): L.DivIcon {
   const color = active ? "#dc2626" : selected ? "#0f766e" : "#123f8f";
-  const ring = active ? '<span class="safepath-marker-pulse"></span>' : "";
+  const ring = active ? '<span class="salama-access-marker-pulse"></span>' : "";
   return L.divIcon({
-    className: "safepath-marker",
+    className: "salama-access-marker",
     iconSize: [34, 42],
     iconAnchor: [17, 40],
     popupAnchor: [0, -34],
-    html: `<span class="safepath-marker-wrap" style="--marker-color:${color}">${ring}<svg width="34" height="42" viewBox="0 0 34 42" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M17 41C17 41 32 26.5 32 16C32 7.7 25.3 1 17 1C8.7 1 2 7.7 2 16C2 26.5 17 41 17 41Z" fill="${color}" stroke="white" stroke-width="2.5"/><circle cx="17" cy="16" r="5.5" fill="white"/></svg></span>`,
+    html: `<span class="salama-access-marker-wrap" style="--marker-color:${color}">${ring}<svg width="34" height="42" viewBox="0 0 34 42" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M17 41C17 41 32 26.5 32 16C32 7.7 25.3 1 17 1C8.7 1 2 7.7 2 16C2 26.5 17 41 17 41Z" fill="${color}" stroke="white" stroke-width="2.5"/><circle cx="17" cy="16" r="5.5" fill="white"/></svg></span>`,
   });
 }
 
@@ -110,7 +110,7 @@ export function BuildingMap({ buildings, incidents = [], selectedId = null, onSe
       ref={containerRef}
       className={className ?? "h-[420px] w-full"}
       role="application"
-      aria-label="Map of registered SafePath buildings. Use the building list for a keyboard-accessible alternative."
+      aria-label="Map of registered Salama Access buildings. Use the building list for a keyboard-accessible alternative."
     />
   );
 }

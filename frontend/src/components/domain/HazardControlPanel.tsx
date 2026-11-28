@@ -21,7 +21,7 @@ interface HazardControlPanelProps {
   onChanged?: () => void | Promise<void>;
 }
 
-const simulatedDescription = "SIMULATED hazard injection from SafePath demo controls. No real detection.";
+const simulatedDescription = "SIMULATED hazard injection from Salama Access demo controls. No real detection.";
 
 /** Admin/responder demo control. Every injection is explicitly labelled SIMULATED. */
 export function HazardControlPanel({ sessions, activeIncidentId = null, onChanged }: HazardControlPanelProps) {

@@ -287,6 +287,7 @@ export interface AssistanceRequestResponse {
   requesterEmail: string;
   requesterPhone: string | null;
   assignedResponderId: number | null;
+  assignedResponderName: string | null;
   floorId: number | null;
   floorLabel: string | null;
   evacuationPointId: number | null;
@@ -364,6 +365,7 @@ export interface RealtimeEvent {
   floorLabel: string | null;
   message: string;
   occurredAt: string;
+  targetUserId: number | null;
 }
 
 export interface AccessibleFormatResponse {
@@ -396,7 +398,7 @@ export interface AiStatusResponse {
 }
 
 /* -------------------------------------------------------------------------- */
-/* SafePath Intelligent Evacuation Guidance System                            */
+/* Salama Access Intelligent Evacuation Guidance System                            */
 /* -------------------------------------------------------------------------- */
 
 export type FloorPlanFileType = "PDF" | "PNG" | "JPG";

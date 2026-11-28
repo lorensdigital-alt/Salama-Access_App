@@ -17,7 +17,7 @@ import { AccessibilitySettingsButton } from "../components/domain/AccessibilityS
 import { RealtimeNotifications } from "../components/domain/RealtimeNotifications";
 import { Avatar } from "../components/ui/Page";
 import { useAuth } from "../contexts/AuthContext";
-import { emergencyService } from "../services/safepath";
+import { emergencyService } from "../services/salama-access";
 import { cn } from "../utils/cn";
 import { ROLE_META } from "../utils/domain";
 
@@ -178,7 +178,7 @@ export function AppLayout() {
                 <Menu className="h-5 w-5" aria-hidden="true" />
               </button>
               <div className="hidden sm:block">
-                <p className="text-xs font-medium text-slate-500">SafePath operations</p>
+                <p className="text-xs font-medium text-slate-500">Salama Access operations</p>
                 <p className="text-sm font-bold text-slate-900">{roleMeta.description}</p>
               </div>
               <Brand to="/app" size="sm" className="sm:hidden" />
@@ -207,10 +207,10 @@ export function AppLayout() {
 
         <footer className="border-t border-slate-200 px-4 py-5 text-xs text-slate-500 sm:px-6 lg:px-8">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
-            <span>SafePath · Every person deserves a safe way out.</span>
+            <span>Salama Access · Every person deserves a safe way out.</span>
             <span className="inline-flex items-center gap-1.5">
               <Activity className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-              Emergency data is live from the SafePath API
+              Emergency data is live from the Salama Access API
             </span>
           </div>
         </footer>

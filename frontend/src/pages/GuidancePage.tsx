@@ -22,7 +22,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
 import { usePolling } from "../hooks/usePolling";
 import { getApiErrorMessage } from "../services/api";
-import { buildingService, emergencyService } from "../services/safepath";
+import { buildingService, emergencyService } from "../services/salama-access";
 import { floorPlanService, type FloorPlanFile } from "../services/floorPlans";
 import { guidanceService } from "../services/guidance";
 import { navigationService } from "../services/navigation";
@@ -227,7 +227,7 @@ export function GuidancePage() {
       parts.push(`Warning: ${warning}.`);
     }
     parts.push(session.safetyNotice);
-    parts.push("SafePath supplements official procedures and is not an autonomous safety authority.");
+    parts.push("Salama Access supplements official procedures and is not an autonomous safety authority.");
     return parts.join(" ");
   }, [session, outcomeMeta, incident, floorLabel, route, warnings.join("|")]);
 
@@ -487,7 +487,7 @@ export function GuidancePage() {
         ) : null}
         <p className="mt-4 flex items-start gap-2 border-t border-teal-200 pt-4 text-sm font-bold leading-7 text-teal-950">
           <CheckCircle2 className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
-          SafePath supplements official emergency procedures and is not an autonomous safety authority. Follow staff and
+          Salama Access supplements official emergency procedures and is not an autonomous safety authority. Follow staff and
           responder instructions. In immediate life-threatening danger, call your local emergency number.
         </p>
         <p className="mt-3 text-xs text-teal-900">

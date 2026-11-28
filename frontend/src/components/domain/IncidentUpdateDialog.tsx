@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useToast } from "../../contexts/ToastContext";
 import { getApiErrorMessage, getFieldErrors } from "../../services/api";
-import { emergencyService } from "../../services/safepath";
+import { emergencyService } from "../../services/salama-access";
 import type { EmergencyIncidentResponse, IncidentUpdateResponse, UpdateType } from "../../types/domain";
 import { UPDATE_TYPE_LABELS } from "../../utils/domain";
 import { Button } from "../ui/Button";

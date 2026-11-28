@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useToast } from "../../contexts/ToastContext";
 import { getApiErrorMessage, getFieldErrors } from "../../services/api";
-import { buildingService } from "../../services/safepath";
+import { buildingService } from "../../services/salama-access";
 import type { BuildingRequest, BuildingResponse } from "../../types/domain";
 import { Button } from "../ui/Button";
 import { FormField, Input, Textarea } from "../ui/Form";

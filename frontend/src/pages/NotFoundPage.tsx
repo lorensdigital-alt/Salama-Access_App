@@ -13,7 +13,7 @@ export function NotFoundPage() {
       </Badge>
       <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">This path does not exist.</h1>
       <p className="mt-3 max-w-lg text-base leading-7 text-slate-600">
-        The page may have moved, or the link may be incomplete. Your SafePath dashboard and building information are still
+        The page may have moved, or the link may be incomplete. Your Salama Access dashboard and building information are still
         available.
       </p>
       <div className="mt-7 flex flex-col gap-3 sm:flex-row">
@@ -22,7 +22,7 @@ export function NotFoundPage() {
           className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#0b1f3a] px-6 py-3 text-base font-semibold text-white transition hover:bg-[#123f8f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123f8f]"
         >
           <Home className="h-5 w-5" aria-hidden="true" />
-          Back to SafePath
+          Back to Salama Access
         </Link>
         <Link
           to="/login"

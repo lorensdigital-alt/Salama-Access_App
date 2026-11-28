@@ -1,4 +1,4 @@
-# SafePath API reference
+# Salama Access API reference
 
 Base URL: `http://localhost:8080` directly, or the same-origin `/api` path when the frontend's Vite proxy/tunnel is used.
 
@@ -38,7 +38,7 @@ Every other `/api/**` route requires a valid token.
 
 Self-registration can never create `ADMIN` or `RESPONDER`. To provision them, set `BOOTSTRAP_ADMIN_EMAIL`/`BOOTSTRAP_ADMIN_PASSWORD` and/or `BOOTSTRAP_RESPONDER_EMAIL`/`BOOTSTRAP_RESPONDER_PASSWORD` before starting the API. Each pair is optional and applied only once per email.
 
-For local demos, a separate idempotent initializer can seed the labelled TechSavanna scenario (`SAFEPATH_DEMO_ENABLED`, default `true`, disabled in the `test` and `prod` profiles). It creates the five demo accounts and the Zetech University building described in the README. With `SAFEPATH_DEMO_GUIDANCE_ENABLED=true`, it also seeds an approved third-floor plan and navigation graph, an approved `FIRE` procedure, `MANUALLY_REPORTED` occupant locations, and a simulated hazard on a route edge. **No incident is activated at startup.** All seeded data is marked **SIMULATED / UNVERIFIED**; there are no real sensors, and no LLM makes safety decisions.
+For local demos, a separate idempotent initializer can seed the labelled TechSavanna scenario (`SALAMA_ACCESS_DEMO_ENABLED`, default `true`, disabled in the `test` and `prod` profiles). It creates the five demo accounts and the Zetech University building described in the README. With `SALAMA_ACCESS_DEMO_GUIDANCE_ENABLED=true`, it also seeds an approved third-floor plan and navigation graph, an approved `FIRE` procedure, `MANUALLY_REPORTED` occupant locations, and a simulated hazard on a route edge. **No incident is activated at startup.** All seeded data is marked **SIMULATED / UNVERIFIED**; there are no real sensors, and no LLM makes safety decisions.
 
 ### Permission summary
 
@@ -84,7 +84,7 @@ Every handled error uses the same shape:
 | `403 Forbidden` | Authenticated but not allowed (role or resource ownership) |
 | `404 Not Found` | Unknown resource or route |
 | `409 Conflict` | Duplicate email/building/floor/profile, invalid workflow transition, or data-integrity conflict |
-| `413 Payload Too Large` | Floor-plan upload over 15 MiB (or over `SAFEPATH_FLOOR_PLAN_MAX_BYTES`) |
+| `413 Payload Too Large` | Floor-plan upload over 15 MiB (or over `SALAMA_ACCESS_FLOOR_PLAN_MAX_BYTES`) |
 | `500 Internal Server Error` | Unexpected server failure. Details are logged, not returned. |
 
 Invalid multipart data, missing files, and extension/MIME/magic-byte mismatches return `400`, as do unmet approval prerequisites. Passwords, hashes, and internal database fields are never returned.
@@ -133,7 +133,7 @@ curl http://localhost:8080/api/health
 ```
 
 ```json
-{ "status": "UP", "service": "safepath-backend" }
+{ "status": "UP", "service": "salama-access-backend" }
 ```
 
 ---
@@ -460,7 +460,7 @@ This endpoint intentionally contains no key, base URL credential, or request det
 - Blank approved notes produce a fallback message telling the user to follow on-site emergency staff, with no invented content.
 - Generated output is labelled in both API and UI. It never declares an area safe and never replaces the approved note or on-site instructions.
 
-Configuration is server-side only: `SAFEPATH_AI_ENABLED`, `SAFEPATH_AI_API_KEY`, `SAFEPATH_AI_BASE_URL`, `SAFEPATH_AI_MODEL`, `SAFEPATH_AI_TIMEOUT_MS`, and `SAFEPATH_AI_MAX_OUTPUT_TOKENS`. The default is `SAFEPATH_AI_ENABLED=false`.
+Configuration is server-side only: `SALAMA_ACCESS_AI_ENABLED`, `SALAMA_ACCESS_AI_API_KEY`, `SALAMA_ACCESS_AI_BASE_URL`, `SALAMA_ACCESS_AI_MODEL`, `SALAMA_ACCESS_AI_TIMEOUT_MS`, and `SALAMA_ACCESS_AI_MAX_OUTPUT_TOKENS`. The default is `SALAMA_ACCESS_AI_ENABLED=false`.
 
 ---
 
@@ -468,7 +468,7 @@ Configuration is server-side only: `SAFEPATH_AI_ENABLED`, `SAFEPATH_AI_API_KEY`,
 
 | Method | Path | Access |
 | --- | --- | --- |
-| `POST` | `/api/v1/emergencies` | `ADMIN`, `RESPONDER` |
+| `POST` | `/api/v1/emergencies` | `ADMIN` |
 | `GET` | `/api/v1/emergencies/active` | Authenticated |
 | `GET` | `/api/v1/emergencies?status=RESOLVED` | Authenticated |
 | `GET` | `/api/v1/emergencies/{id}` | Authenticated |
@@ -739,7 +739,7 @@ All endpoints in this section require a JWT. Admin paths are additionally restri
 | `label` | Optional, max 150 characters |
 | `pdfPage` | Optional positive page number for PDFs |
 | `coordinateWidth`, `coordinateHeight` | Optional positive canonical viewBox dimensions (images use intrinsic dimensions) |
-| `file` | Required PDF, PNG, or JPG, at most 15 MiB / `SAFEPATH_FLOOR_PLAN_MAX_BYTES` |
+| `file` | Required PDF, PNG, or JPG, at most 15 MiB / `SALAMA_ACCESS_FLOOR_PLAN_MAX_BYTES` |
 
 ```bash
 curl -X POST "$BASE/api/v1/admin/floor-plans" \
@@ -869,7 +869,7 @@ Administrators receive the latest draft version for the floor (`approvedPlan` ma
 | `POST` | `/api/v1/admin/hazards/{id}/clear` | `ADMIN` | Clear a hazard (no automatic reroute) |
 | `GET` | `/api/v1/admin/hazards` | `ADMIN` | List hazards for audit |
 
-`SimulatedFireRequest` fields: `buildingId` (required), `floorId`, `title` (max 200), `description` (max 4000), `severity`. It creates a `SIMULATED_FIRE_ALARM` sensor event, activates an incident with `activationSource: "SIMULATED_FIRE_ALARM"`, and, when `SAFEPATH_GUIDANCE_ENABLED=true`, creates deterministic guidance sessions.
+`SimulatedFireRequest` fields: `buildingId` (required), `floorId`, `title` (max 200), `description` (max 4000), `severity`. It creates a `SIMULATED_FIRE_ALARM` sensor event, activates an incident with `activationSource: "SIMULATED_FIRE_ALARM"`, and, when `SALAMA_ACCESS_GUIDANCE_ENABLED=true`, creates deterministic guidance sessions.
 
 ```bash
 curl -X POST "$BASE/api/v1/emergencies/simulated-fire" \
@@ -953,7 +953,7 @@ curl -X POST "$BASE/api/v1/emergencies/simulated-fire" \
         "distanceMeters": 10.0, "accessible": true, "warnings": null }
     ]
   },
-  "safetyNotice": "SafePath is decision support only and supplements, never replaces, official building evacuation procedures and qualified emergency personnel."
+  "safetyNotice": "Salama Access is decision support only and supplements, never replaces, official building evacuation procedures and qualified emergency personnel."
 }
 ```
 
@@ -990,7 +990,7 @@ curl -s -X POST "$BASE/api/v1/accessibility-profiles" \
 curl -s "$BASE/api/v1/emergencies/active" -H "Authorization: Bearer $TOKEN"
 ```
 
-Building creation requires an `ADMIN` token, and emergency activation requires `ADMIN` or `RESPONDER`; provision those accounts with the bootstrap environment variables described in the README, or use the seeded demo accounts.
+Building creation requires an `ADMIN` token, and emergency activation requires `ADMIN` only; resolution, cancellation, and incident updates require `ADMIN` or `RESPONDER`. Provision those accounts with the bootstrap environment variables described in the README, or use the seeded demo accounts.
 
 ---
 
@@ -1029,7 +1029,7 @@ Event payload:
 }
 ```
 
-Event types include `INCIDENT_ACTIVATED`, `INCIDENT_UPDATED`, `INCIDENT_RESOLVED`, `INCIDENT_CANCELLED`, `ASSISTANCE_REQUEST_CREATED`, `ASSISTANCE_STATUS_CHANGED`, `ASSISTANCE_NOTES_ADDED`, `FLOOR_PLAN_APPROVED`, `SENSOR_EVENT_VALIDATED`, `GUIDANCE_SESSION_CREATED`, `GUIDANCE_ROUTE_UPDATED`, `GUIDANCE_ESCALATED`, `HAZARD_ACTIVATED`, and `HAZARD_CLEARED`. Guidance is disabled via `safepath.guidance.enabled=false` in the `test` profile so existing activation event/timeline counts are preserved.
+Event types include `INCIDENT_ACTIVATED`, `INCIDENT_UPDATED`, `INCIDENT_RESOLVED`, `INCIDENT_CANCELLED`, `ASSISTANCE_REQUEST_CREATED`, `ASSISTANCE_STATUS_CHANGED`, `ASSISTANCE_NOTES_ADDED`, `FLOOR_PLAN_APPROVED`, `SENSOR_EVENT_VALIDATED`, `GUIDANCE_SESSION_CREATED`, `GUIDANCE_ROUTE_UPDATED`, `GUIDANCE_ESCALATED`, `HAZARD_ACTIVATED`, and `HAZARD_CLEARED`. Guidance is disabled via `salama-access.guidance.enabled=false` in the `test` profile so existing activation event/timeline counts are preserved.
 
 **Publishing guarantee:** services emit Spring application events inside their transaction; an `@TransactionalEventListener(AFTER_COMMIT)` bridge converts them to STOMP messages only after the database commit succeeds. A rolled-back change never produces a WebSocket event. Each event has a UUID `eventId`, which the frontend uses to deduplicate when polling and WebSocket delivery overlap. Polling remains as a fallback if the socket is unavailable.
 

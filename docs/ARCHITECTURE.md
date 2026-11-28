@@ -1,30 +1,30 @@
-# SafePath Architecture
+# Salama Access Architecture
 
-SafePath is an inclusive emergency response platform that connects three audiences:
+Salama Access is an inclusive emergency response platform that connects three audiences:
 
 - **Individuals** who need assistance and have accessibility requirements.
 - **Building administrators** who maintain buildings, approved floor plans, evacuation graphs, and procedures.
 - **Responders** who triage incidents, guidance sessions, and assistance requests.
 
-This document covers the monorepo layout, domain model, database relationships, security model, real-time design, and the **SafePath Intelligent Evacuation Guidance System**.
+This document covers the monorepo layout, domain model, database relationships, security model, real-time design, and the **Salama Access Intelligent Evacuation Guidance System**.
 
-> **Document status:** the SafePath Intelligent Evacuation Guidance System described below has been implemented in the backend and frontend. Section 16 records the verification snapshot for this increment: backend tests, the frontend build, and both live acceptance suites pass. All demo data remains **SIMULATED / UNVERIFIED**.
+> **Document status:** the Salama Access Intelligent Evacuation Guidance System described below has been implemented in the backend and frontend. Section 16 records the verification snapshot for this increment: backend tests, the frontend build, and both live acceptance suites pass. All demo data remains **SIMULATED / UNVERIFIED**.
 
-The critical design rule is that SafePath supplements, and never replaces, official building evacuation procedures and qualified emergency personnel. The system is deterministic, conservative, and explicitly simulated in the hackathon build. It does not claim live sensor detection, does not let an LLM make safety decisions, and does not present unverified map data as safe.
+The critical design rule is that Salama Access supplements, and never replaces, official building evacuation procedures and qualified emergency personnel. The system is deterministic, conservative, and explicitly simulated in the hackathon build. It does not claim live sensor detection, does not let an LLM make safety decisions, and does not present unverified map data as safe.
 
 ---
 
 ## 1. Monorepo layout
 
 ```text
-safepath/
+salama-access/
 ├── backend/                       Spring Boot 3 / Java 17 API
 │   ├── pom.xml
 │   ├── .env.example
 │   └── src/
 │       ├── main/
-│       │   ├── java/com/safepath/backend/
-│       │   │   ├── SafePathApplication.java
+│       │   ├── java/com/salama-access/backend/
+│       │   │   ├── Salama AccessApplication.java
 │       │   │   ├── config/        Security, CORS, JPA auditing, WebSocket,
 │       │   │   │                  storage, bootstrap, demo seeding
 │       │   │   ├── controller/    REST controllers (DTO in / DTO out)
@@ -44,9 +44,9 @@ safepath/
 │       │       ├── application.yml
 │       │       └── application-prod.yml
 │       └── test/
-│           ├── java/com/safepath/backend/
+│           ├── java/com/salama-access/backend/
 │           │   ├── PlatformArchitectureTest.java
-│           │   ├── SafePathApiIntegrationTest.java
+│           │   ├── Salama AccessApiIntegrationTest.java
 │           │   ├── service/
 │           │   ├── service/evacuation/
 │           │   ├── service/navigation/
@@ -857,7 +857,7 @@ These invariants are enforced in services, not only in the UI:
 3. **Unknown is unsafe.** `hazardStatus = UNKNOWN` and unverified graph data are excluded.
 4. **Filter before optimize.** Routing eligibility is decided before Dijkstra.
 5. **No LLM safety decisions.** AI formatting is a separate, labelled, validated feature with no access to the decision engine.
-6. **No lift use in fires.** Ordinary lifts are excluded; future evacuation lifts require a separate certified-data feature.
+6. **No lift use in fires.** Ordinary lifts are excluded; future evacuation lifts require a separate verified-data feature.
 7. **No inappropriate stairs.** Wheelchair/mobility requirements and procedure policy exclude unsuitable stair edges.
 8. **Provenance is visible.** Every guidance screen shows `LIVE`, `MANUALLY_REPORTED`, or `LAST_KNOWN`; the demo never claims `LIVE`.
 9. **Manual SOS always remains.** Guidance never removes the existing SOS/escalation path.
@@ -869,7 +869,7 @@ These invariants are enforced in services, not only in the UI:
 
 ## 9. Security model
 
-- **Stateless JWT authentication.** `JwtAuthenticationFilter` reads `Authorization: Bearer <token>` and loads the user through `SafePathUserDetailsService`.
+- **Stateless JWT authentication.** `JwtAuthenticationFilter` reads `Authorization: Bearer <token>` and loads the user through `Salama AccessUserDetailsService`.
 - **Password hashing.** `BCryptPasswordEncoder` only.
 - **Roles as authorities.** `ROLE_ADMIN`, `ROLE_RESPONDER`, `ROLE_INDIVIDUAL`.
 - **Deny by default.** Only health, register, login, Swagger, WebSocket handshake, and `/error` are public.
@@ -1065,14 +1065,14 @@ No test may assert that a simulated event is real detection or that an LLM produ
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `SAFEPATH_FLOOR_PLAN_DIR` | `/tmp/safepath/floor-plans` | Local storage root for uploaded plans |
-| `SAFEPATH_FLOOR_PLAN_MAX_BYTES` | `15728640` | Maximum upload size (15 MiB) |
-| `SAFEPATH_FLOOR_PLAN_PDF_RENDER_DPI` | `110` | Hint for PDF canvas rendering |
-| `SAFEPATH_GUIDANCE_ENABLED` | `true` outside `test` | Enable guidance orchestration on activation |
-| `SAFEPATH_SENSOR_MODE` | `SIMULATED` | Only simulated intake in this increment |
-| `SAFEPATH_DEMO_GUIDANCE_ENABLED` | `true` | Seed the extended demo graph/hazard scenario |
+| `SALAMA_ACCESS_FLOOR_PLAN_DIR` | `/tmp/salama-access/floor-plans` | Local storage root for uploaded plans |
+| `SALAMA_ACCESS_FLOOR_PLAN_MAX_BYTES` | `15728640` | Maximum upload size (15 MiB) |
+| `SALAMA_ACCESS_FLOOR_PLAN_PDF_RENDER_DPI` | `110` | Hint for PDF canvas rendering |
+| `SALAMA_ACCESS_GUIDANCE_ENABLED` | `true` outside `test` | Enable guidance orchestration on activation |
+| `SALAMA_ACCESS_SENSOR_MODE` | `SIMULATED` | Only simulated intake in this increment |
+| `SALAMA_ACCESS_DEMO_GUIDANCE_ENABLED` | `true` | Seed the extended demo graph/hazard scenario |
 
-Existing variables (`DB_*`, `JWT_*`, `CORS_ALLOWED_ORIGINS`, bootstrap accounts, `SAFEPATH_DEMO_*`, `SAFEPATH_AI_*`, `VITE_*`) are unchanged.
+Existing variables (`DB_*`, `JWT_*`, `CORS_ALLOWED_ORIGINS`, bootstrap accounts, `SALAMA_ACCESS_DEMO_*`, `SALAMA_ACCESS_AI_*`, `VITE_*`) are unchanged.
 
 The `prod` profile still uses `ddl-auto: validate` and never seeds demo data. Because no migration tool is present, schema changes must be migrated before shared deployment. Local/demo verification continues on H2 in MySQL compatibility mode because MySQL credentials are unavailable in this environment.
 
@@ -1108,7 +1108,7 @@ This is the file-level map of the implementation as landed, followed by the veri
 
 ### Verification snapshot (this increment)
 
-- Backend: `cd backend && mvn test` — **53 tests, 0 failures, 0 errors**. The `test` profile sets `safepath.guidance.enabled=false` so existing activation timeline/WebSocket event counts are preserved.
+- Backend: `cd backend && mvn test` — **53 tests, 0 failures, 0 errors**. The `test` profile sets `salama-access.guidance.enabled=false` so existing activation timeline/WebSocket event counts are preserved.
 - Frontend: `cd frontend && npm run build` — **passed** (TypeScript check plus Vite bundle).
 - Acceptance scripts: `node --check acceptance.mjs` and `node --check browser-acceptance.mjs` — **passed**.
 - Live `npm run verify:api` — **65/65 checks passed** (REST + STOMP).

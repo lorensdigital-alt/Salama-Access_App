@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useToast } from "../../contexts/ToastContext";
 import { getApiErrorMessage, getFieldErrors } from "../../services/api";
-import { buildingService } from "../../services/safepath";
+import { buildingService } from "../../services/salama-access";
 import type { FloorRequest, FloorResponse } from "../../types/domain";
 import { Button } from "../ui/Button";
 import { FormField, Input, Textarea } from "../ui/Form";
@@ -164,7 +164,7 @@ export function FloorFormDialog({ open, buildingId, onClose, onSaved }: FloorFor
           label="Floor plan reference"
           htmlFor="floor-plan-reference"
           error={errors.floorPlanReference}
-          hint="Optional URL or document reference. SafePath also renders an illustrative sample plan."
+          hint="Optional URL or document reference. Salama Access also renders an illustrative sample plan."
         >
           <Input
             id="floor-plan-reference"

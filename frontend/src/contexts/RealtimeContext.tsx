@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { sessionStorageKey } from "../services/api";
-import type { RealtimeEvent } from "../types/domain";
+import type { RealtimeEvent, RealtimeEventType } from "../types/domain";
 import { useAuth } from "./AuthContext";
 
 export type RealtimeConnection = "disconnected" | "connecting" | "connected";
@@ -66,6 +66,26 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       heartbeatOutgoing: 10_000,
       onConnect: () => {
         setConnection("connected");
+        const isIncidentLevel = (type: RealtimeEventType) =>
+          type === "INCIDENT_ACTIVATED" ||
+          type === "INCIDENT_UPDATED" ||
+          type === "INCIDENT_RESOLVED" ||
+          type === "INCIDENT_CANCELLED";
+        const shouldShow = (event: RealtimeEvent): boolean => {
+          // Administrators and responders see every notification.
+          if (user?.role === "ADMIN" || user?.role === "RESPONDER") {
+            return true;
+          }
+          // Occupants see their own assistance notifications (after acknowledgment)
+          // and all emergency-level notifications broadcast to everyone.
+          if (event.targetUserId === user.id) {
+            return true;
+          }
+          if (event.targetUserId === null && isIncidentLevel(event.eventType)) {
+            return true;
+          }
+          return false;
+        };
         client.subscribe("/topic/emergencies", (message: IMessage) => {
           let payload: RealtimeEvent;
           try {
@@ -74,6 +94,9 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
             return;
           }
           if (!payload?.eventId || !payload?.eventType) {
+            return;
+          }
+          if (!shouldShow(payload)) {
             return;
           }
           setEvents((current) => {

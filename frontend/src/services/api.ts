@@ -1,7 +1,7 @@
 import axios, { AxiosError } from "axios";
 import type { ApiErrorResponse } from "../types/domain";
 
-const TOKEN_KEY = "safepath.token";
+const TOKEN_KEY = "salama-access.token";
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || "/api",
@@ -27,7 +27,7 @@ api.interceptors.response.use(
       const isAuthAttempt = url.includes("/v1/auth/login") || url.includes("/v1/auth/register");
       if (!isAuthAttempt) {
         localStorage.removeItem(TOKEN_KEY);
-        window.dispatchEvent(new Event("safepath:unauthorized"));
+        window.dispatchEvent(new Event("salama-access:unauthorized"));
       }
     }
     return Promise.reject(error);
@@ -42,7 +42,7 @@ export function getApiErrorMessage(error: unknown): string {
   }
 
   if (!error.response) {
-    return "The SafePath API is unreachable. Check that the backend is running.";
+    return "The Salama Access API is unreachable. Check that the backend is running.";
   }
 
   const data = error.response.data as Partial<ApiErrorResponse> | undefined;

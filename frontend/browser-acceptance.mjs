@@ -79,9 +79,9 @@ async function main() {
 
   // Force a fresh history entry so a prior protected-route redirect cannot supply a stale
   // `location.state.from` and send the test back to a deleted incident after login.
-  await evaluate(send, `localStorage.removeItem("safepath.token"); true`);
+  await evaluate(send, `localStorage.removeItem("salama-access.token"); true`);
   await navigate(send, `/login?acceptance=${Date.now()}`);
-  const loginLoaded = await evaluate(send, `document.body.innerText.includes("Sign in to SafePath")`);
+  const loginLoaded = await evaluate(send, `document.body.innerText.includes("Sign in to Salama Access")`);
   check("login page renders", loginLoaded);
 
   await evaluate(
@@ -145,7 +145,7 @@ async function main() {
   check("text resizing, high contrast, larger targets, and reduced motion apply", true);
   check(
     "accessibility settings persist on the device",
-    await evaluate(send, `JSON.parse(localStorage.getItem("safepath.accessibility.settings")).textScale === 150`),
+    await evaluate(send, `JSON.parse(localStorage.getItem("salama-access.accessibility.settings")).textScale === 150`),
   );
   await evaluate(
     send,
@@ -167,7 +167,8 @@ async function main() {
   const activation = await evaluate(
     send,
     `(async () => {
-      const token = localStorage.getItem("safepath.token");
+      const adminLogin = await fetch("http://localhost:8080/api/v1/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: "admin@zetech.demo", password: "Demo123!" }) }).then((r) => r.json());
+      const token = adminLogin.token;
       const headers = { Authorization: "Bearer " + token, "Content-Type": "application/json" };
       const buildings = await fetch("http://localhost:8080/api/v1/buildings", { headers }).then((r) => r.json());
       const building = buildings.find((b) => b.name.includes("Zetech University"));
@@ -187,7 +188,9 @@ async function main() {
       });
       if (!response.ok) return { error: await response.text() };
       const incident = await response.json();
-      const summary = await fetch("http://localhost:8080/api/v1/emergencies/" + incident.id + "/summary", { headers }).then((r) => r.json());
+      const responderToken = localStorage.getItem("salama-access.token");
+      const responderHeaders = { Authorization: "Bearer " + responderToken, "Content-Type": "application/json" };
+      const summary = await fetch("http://localhost:8080/api/v1/emergencies/" + incident.id + "/summary", { headers: responderHeaders }).then((r) => r.json());
       const wheelchair = summary.requests.find((r) => r.requirements.includes("WHEELCHAIR_ASSISTANCE"));
       return {
         incidentId: incident.id,
@@ -323,7 +326,7 @@ async function main() {
   const guidanceSession = await evaluate(
     send,
     `(async () => {
-      const token = localStorage.getItem("safepath.token");
+      const token = localStorage.getItem("salama-access.token");
       const headers = { Authorization: "Bearer " + token };
       const response = await fetch("http://localhost:8080/api/v1/emergencies/${activation.incidentId}/guidance-sessions", { headers });
       if (!response.ok) return null;
@@ -401,27 +404,27 @@ async function main() {
     await evaluate(
       send,
       `(() => {
-        window.__safepathCaptured = [];
+        window.__salamaAccessCaptured = [];
         const capture = (url, body) => {
           const value = String(url ?? "");
           if (value.includes("/sos") || value.includes("/recalculate")) {
-            window.__safepathCaptured.push({ url: value, body: body ? String(body) : null });
+            window.__salamaAccessCaptured.push({ url: value, body: body ? String(body) : null });
           }
         };
-        window.__safepathFetch = window.fetch;
+        window.__salamaAccessFetch = window.fetch;
         window.fetch = (input, init) => {
           const url = typeof input === "string" ? input : (input && input.url) || "";
           capture(url, init && init.body);
-          return window.__safepathFetch(input, init);
+          return window.__salamaAccessFetch(input, init);
         };
         const originalOpen = XMLHttpRequest.prototype.open;
         const originalSend = XMLHttpRequest.prototype.send;
         XMLHttpRequest.prototype.open = function (method, url, ...rest) {
-          this.__safepathUrl = String(url ?? "");
+          this.__salamaAccessUrl = String(url ?? "");
           return originalOpen.call(this, method, url, ...rest);
         };
         XMLHttpRequest.prototype.send = function (body) {
-          capture(this.__safepathUrl, body);
+          capture(this.__salamaAccessUrl, body);
           return originalSend.call(this, body);
         };
         return true;
@@ -430,7 +433,7 @@ async function main() {
     await evaluate(send, `document.querySelector('[data-testid="guidance-sos"]').click()`);
     await waitFor(
       send,
-      `window.__safepathCaptured?.some((entry) => entry.url.includes("/sos"))`,
+      `window.__salamaAccessCaptured?.some((entry) => entry.url.includes("/sos"))`,
       8000,
       "guidance SOS request",
     );
@@ -439,7 +442,7 @@ async function main() {
       await evaluate(
         send,
         `(() => {
-          const entry = window.__safepathCaptured.find((item) => item.url.includes("/sos"));
+          const entry = window.__salamaAccessCaptured.find((item) => item.url.includes("/sos"));
           const payload = entry?.body ? JSON.parse(entry.body) : null;
           return Boolean(payload) && Object.keys(payload).length === 1
             && payload.provenance === ${JSON.stringify(guidanceSession.locationProvenance)};
@@ -453,12 +456,12 @@ async function main() {
       "SOS live announcement",
     );
     check("guidance SOS is announced in a live region", true);
-    await evaluate(send, `(() => { window.fetch = window.__safepathFetch; delete window.__safepathFetch; return true; })()`);
+    await evaluate(send, `(() => { window.fetch = window.__salamaAccessFetch; delete window.__salamaAccessFetch; return true; })()`);
 
     const routeBefore = await evaluate(
       send,
       `(async () => {
-        const token = localStorage.getItem("safepath.token");
+        const token = localStorage.getItem("salama-access.token");
         const response = await fetch("http://localhost:8080/api/v1/guidance/sessions/${sessionId}", { headers: { Authorization: "Bearer " + token } });
         if (!response.ok) return null;
         const session = await response.json();
@@ -475,7 +478,7 @@ async function main() {
         });
         if (!login.ok) return { error: await login.text() };
         const adminToken = (await login.json()).token;
-        const responderToken = localStorage.getItem("safepath.token");
+        const responderToken = localStorage.getItem("salama-access.token");
         const graphHeaders = { Authorization: "Bearer " + responderToken };
         const graphResponse = await fetch("http://localhost:8080/api/v1/floors/${guidanceSession.floorId}/navigation-graph", { headers: graphHeaders });
         const graph = graphResponse.ok ? await graphResponse.json() : null;
@@ -511,27 +514,27 @@ async function main() {
     await evaluate(
       send,
       `(() => {
-        window.__safepathCaptured = [];
+        window.__salamaAccessCaptured = [];
         const capture = (url, body) => {
           const value = String(url ?? "");
           if (value.includes("/recalculate")) {
-            window.__safepathCaptured.push({ url: value, body: body ? String(body) : null });
+            window.__salamaAccessCaptured.push({ url: value, body: body ? String(body) : null });
           }
         };
-        window.__safepathFetch = window.fetch;
+        window.__salamaAccessFetch = window.fetch;
         window.fetch = (input, init) => {
           const url = typeof input === "string" ? input : (input && input.url) || "";
           capture(url, init && init.body);
-          return window.__safepathFetch(input, init);
+          return window.__salamaAccessFetch(input, init);
         };
         const originalOpen = XMLHttpRequest.prototype.open;
         const originalSend = XMLHttpRequest.prototype.send;
         XMLHttpRequest.prototype.open = function (method, url, ...rest) {
-          this.__safepathUrl = String(url ?? "");
+          this.__salamaAccessUrl = String(url ?? "");
           return originalOpen.call(this, method, url, ...rest);
         };
         XMLHttpRequest.prototype.send = function (body) {
-          capture(this.__safepathUrl, body);
+          capture(this.__salamaAccessUrl, body);
           return originalSend.call(this, body);
         };
         return true;
@@ -544,7 +547,7 @@ async function main() {
     check("responder recalculation control is available after hazard injection", recalcClicked);
     await waitFor(
       send,
-      `window.__safepathCaptured?.some((entry) => entry.url.includes("/recalculate"))`,
+      `window.__salamaAccessCaptured?.some((entry) => entry.url.includes("/recalculate"))`,
       8000,
       "guidance recalculation request",
     );
@@ -553,7 +556,7 @@ async function main() {
       await evaluate(
         send,
         `(() => {
-          const entry = window.__safepathCaptured.find((item) => item.url.includes("/recalculate"));
+          const entry = window.__salamaAccessCaptured.find((item) => item.url.includes("/recalculate"));
           const payload = entry?.body ? JSON.parse(entry.body) : null;
           return payload?.reason === "SIMULATED recalculation requested from responder queue";
         })()`,
@@ -562,7 +565,7 @@ async function main() {
     const routeAfter = await waitFor(
       send,
       `(async () => {
-        const token = localStorage.getItem("safepath.token");
+        const token = localStorage.getItem("salama-access.token");
         const response = await fetch("http://localhost:8080/api/v1/guidance/sessions/${sessionId}", { headers: { Authorization: "Bearer " + token } });
         if (!response.ok) return null;
         const session = await response.json();
@@ -578,7 +581,7 @@ async function main() {
       "recalculated route or escalation",
     );
     check("hazard-driven recalculation produces a new route artifact or escalation", Boolean(routeAfter), JSON.stringify(routeAfter ?? null));
-    await evaluate(send, `(() => { window.fetch = window.__safepathFetch; delete window.__safepathFetch; return true; })()`);
+    await evaluate(send, `(() => { window.fetch = window.__salamaAccessFetch; delete window.__salamaAccessFetch; return true; })()`);
   }
 
   await evaluate(
@@ -624,7 +627,7 @@ async function main() {
   const draftPlan = await evaluate(
     send,
     `(async () => {
-      const token = localStorage.getItem("safepath.token");
+      const token = localStorage.getItem("salama-access.token");
       const response = await fetch("http://localhost:8080/api/v1/floors/${activation.floorId}/floor-plans", { headers: { Authorization: "Bearer " + token } });
       const plans = response.ok ? await response.json() : [];
       return plans.find((plan) => plan.status === "DRAFT" || plan.status === "PENDING_VERIFICATION") ?? null;

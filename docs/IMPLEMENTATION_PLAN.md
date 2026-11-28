@@ -1,4 +1,4 @@
-# SafePath Implementation Plan
+# Salama Access Implementation Plan
 
 This plan keeps the hackathon scope honest. Each phase ends with a demoable outcome and a verification step. Do not start a phase until the previous exit criteria pass.
 
@@ -257,7 +257,7 @@ Exit criteria:
 
 ---
 
-## Phase 9 — SafePath Intelligent Evacuation Guidance System (complete)
+## Phase 9 — Salama Access Intelligent Evacuation Guidance System (complete)
 
 **Goal:** Give occupants text-first, deterministic guidance from an administrator-approved floor plan and procedure, with explicit provenance, hazard-driven recalculation, and an auditable decision trail.
 
@@ -289,20 +289,20 @@ Exit criteria:
 Verification commands and recorded results:
 
 ```bash
-cd safepath/backend && mvn test
+cd salama-access/backend && mvn test
 # 53 tests, 0 failures, 0 errors (last executed)
 
-cd safepath/frontend && npm run build
+cd salama-access/frontend && npm run build
 # passed (TypeScript check plus Vite bundle)
 
-cd safepath/frontend && node --check acceptance.mjs && node --check browser-acceptance.mjs
+cd salama-access/frontend && node --check acceptance.mjs && node --check browser-acceptance.mjs
 # passed
 
 # With the demo stack and headless Chrome running:
-cd safepath/frontend && npm run verify:api
+cd salama-access/frontend && npm run verify:api
 # Live acceptance: 65/65 checks passed
 
-cd safepath/frontend && npm run verify:browser
+cd salama-access/frontend && npm run verify:browser
 # Browser acceptance: 50/50 checks passed
 ```
 

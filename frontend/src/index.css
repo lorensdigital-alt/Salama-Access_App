@@ -2,10 +2,10 @@
 
 @theme {
   --font-sans: "Inter", "Segoe UI", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
-  --color-safepath-navy: #0b1f3a;
-  --color-safepath-blue: #123f8f;
-  --color-safepath-teal: #0f766e;
-  --color-safepath-surface: #f6f8fb;
+  --color-salama-access-navy: #0b1f3a;
+  --color-salama-access-blue: #123f8f;
+  --color-salama-access-teal: #0f766e;
+  --color-salama-access-surface: #f6f8fb;
 }
 
 @layer base {
@@ -73,12 +73,12 @@
   line-height: 1.45;
 }
 
-.safepath-marker {
+.salama-access-marker {
   background: transparent;
   border: 0;
 }
 
-.safepath-marker-wrap {
+.salama-access-marker-wrap {
   position: relative;
   display: block;
   width: 34px;
@@ -86,7 +86,7 @@
   filter: drop-shadow(0 4px 6px rgba(15, 23, 42, 0.28));
 }
 
-.safepath-marker-pulse {
+.salama-access-marker-pulse {
   position: absolute;
   left: 50%;
   top: 38%;
@@ -95,10 +95,10 @@
   transform: translate(-50%, -50%);
   border-radius: 9999px;
   background: rgba(220, 38, 38, 0.28);
-  animation: safepath-marker-pulse 2s ease-out infinite;
+  animation: salama-access-marker-pulse 2s ease-out infinite;
 }
 
-@keyframes safepath-marker-pulse {
+@keyframes salama-access-marker-pulse {
   0% {
     opacity: 0.7;
     transform: translate(-50%, -50%) scale(0.6);
@@ -127,7 +127,7 @@
     scroll-behavior: auto !important;
   }
 
-  .safepath-marker-pulse {
+  .salama-access-marker-pulse {
     display: none;
   }
 }
@@ -150,7 +150,7 @@ html[data-reduce-motion='true'] *::after {
   scroll-behavior: auto !important;
 }
 
-html[data-reduce-motion='true'] .safepath-marker-pulse,
+html[data-reduce-motion='true'] .salama-access-marker-pulse,
 html[data-reduce-motion='true'] .animate-ping {
   display: none;
 }
@@ -210,6 +210,6 @@ html[data-high-contrast='true'] [class*='bg-slate-50'] {
   color: #000000 !important;
 }
 
-html[data-high-contrast='true'] .safepath-marker-pulse {
+html[data-high-contrast='true'] .salama-access-marker-pulse {
   display: none;
 }
