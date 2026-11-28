@@ -3,7 +3,7 @@ import { useEffect, useId, useState } from "react";
 import { Badge } from "../ui/Badge";
 import { Button } from "../ui/Button";
 import { getApiErrorMessage } from "../../services/api";
-import { aiService } from "../../services/safepath";
+import { aiService } from "../../services/salama-access";
 import type { AccessibleInstructionsResponse } from "../../types/domain";
 
 interface AccessibleInstructionsProps {

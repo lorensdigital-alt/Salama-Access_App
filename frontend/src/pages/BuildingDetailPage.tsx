@@ -36,7 +36,7 @@ import { Avatar, PageHeader, StatCard } from "../components/ui/Page";
 import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
 import { getApiErrorMessage } from "../services/api";
-import { buildingService, emergencyService } from "../services/safepath";
+import { buildingService, emergencyService } from "../services/salama-access";
 import type {
   BuildingDetailResponse,
   BuildingOccupantResponse,
@@ -595,7 +595,7 @@ export function BuildingDetailPage() {
                   compact
                   icon={<ShieldAlert className="h-6 w-6" />}
                   title="No incidents recorded"
-                  description="This building has no emergency activations in the SafePath record."
+                  description="This building has no emergency activations in the Salama Access record."
                 />
               ) : (
                 buildingIncidents.slice(0, 6).map((incident) => (
@@ -736,7 +736,7 @@ export function BuildingDetailPage() {
               <div>
                 <dt className="text-xs font-bold uppercase tracking-wide text-slate-500">Management</dt>
                 <dd className="mt-1 text-slate-800">
-                  {isOwner ? "You administer this building" : "Managed by a SafePath administrator"}
+                  {isOwner ? "You administer this building" : "Managed by a Salama Access administrator"}
                 </dd>
               </div>
               {building.description ? (
@@ -786,7 +786,7 @@ export function BuildingDetailPage() {
               ) : (
                 <div className="mt-3">
                   <p className="text-sm leading-6 text-slate-600">
-                    Register your account to this building so SafePath can show its approved instructions and incident
+                    Register your account to this building so Salama Access can show its approved instructions and incident
                     context in your safety dashboard.
                   </p>
                   <Button
@@ -818,7 +818,7 @@ export function BuildingDetailPage() {
           <section className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
             <h2 className="text-sm font-bold text-slate-900">Approved information only</h2>
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              SafePath does not generate unverified evacuation routes. Floor plans are illustrative unless a real plan
+              Salama Access does not generate unverified evacuation routes. Floor plans are illustrative unless a real plan
               reference is provided by the building administrator.
             </p>
           </section>

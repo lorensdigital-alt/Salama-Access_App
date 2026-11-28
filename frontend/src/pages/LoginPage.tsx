@@ -54,7 +54,7 @@ export function LoginPage() {
     <div>
       <div className="mb-8">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#0f766e]">Welcome back</p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">Sign in to SafePath</h1>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">Sign in to Salama Access</h1>
         <p className="mt-2 text-sm leading-6 text-slate-600">
           Use the account provisioned for you or the individual account you created.
         </p>
@@ -111,7 +111,7 @@ export function LoginPage() {
       </form>
 
       <p className="mt-6 text-center text-sm text-slate-600">
-        New to SafePath?{" "}
+        New to Salama Access?{" "}
         <Link to="/register" className="font-bold text-[#123f8f] hover:underline">
           Create an individual account
         </Link>
@@ -120,13 +120,13 @@ export function LoginPage() {
       <div className="mt-8 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs leading-5 text-slate-600">
         <p className="font-bold text-slate-800">Administrator or responder?</p>
         <p className="mt-1">
-          Privileged accounts are provisioned by your organization. Ask your SafePath administrator to create your account,
+          Privileged accounts are provisioned by your organization. Ask your Salama Access administrator to create your account,
           then sign in here.
         </p>
       </div>
 
       <Link to="/" className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-[#123f8f]">
-        Back to SafePath
+        Back to Salama Access
         <ArrowRight className="h-4 w-4" aria-hidden="true" />
       </Link>
     </div>

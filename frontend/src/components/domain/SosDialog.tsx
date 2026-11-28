@@ -2,7 +2,7 @@ import { MapPin, Siren } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { useToast } from "../../contexts/ToastContext";
 import { getApiErrorMessage, getFieldErrors } from "../../services/api";
-import { assistanceService, buildingService } from "../../services/safepath";
+import { assistanceService, buildingService } from "../../services/salama-access";
 import type {
   AccessibilityRequirement,
   AssistanceRequestCreateRequest,
@@ -190,7 +190,7 @@ export function SosDialog({
             Only request assistance for a real need
           </p>
           <p className="mt-1 text-sm leading-6 text-red-800">
-            SafePath coordinates building assistance. It does not replace emergency services. Call your local emergency
+            Salama Access coordinates building assistance. It does not replace emergency services. Call your local emergency
             number for an immediate life-threatening situation.
           </p>
         </div>

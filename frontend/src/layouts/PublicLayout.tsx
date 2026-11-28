@@ -67,7 +67,7 @@ export function PublicLayout() {
           <div className="md:col-span-2">
             <Brand variant="light" />
             <p className="mt-4 max-w-sm text-sm leading-6 text-slate-400">
-              Every person deserves a safe way out. SafePath helps individuals, building teams, and responders coordinate
+              Every person deserves a safe way out. Salama Access helps individuals, building teams, and responders coordinate
               accessible emergency assistance.
             </p>
             <div className="mt-5 flex flex-wrap gap-3 text-xs text-slate-400">
@@ -98,7 +98,7 @@ export function PublicLayout() {
         </div>
         <div className="border-t border-white/10">
           <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-            <span>© {year} SafePath. All rights reserved.</span>
+            <span>© {year} Salama Access. All rights reserved.</span>
             <span>In an immediate life-threatening emergency, call your local emergency number.</span>
           </div>
         </div>
@@ -133,7 +133,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           <div className="relative">
             <Brand to="/" variant="light" />
             <div className="mt-20 max-w-md">
-              <p className="text-xs font-bold uppercase tracking-[0.22em] text-teal-300">SafePath access</p>
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-teal-300">Salama Access access</p>
               <h1 className="mt-4 text-4xl font-bold leading-tight tracking-tight">
                 Help that knows what you need before you ask.
               </h1>

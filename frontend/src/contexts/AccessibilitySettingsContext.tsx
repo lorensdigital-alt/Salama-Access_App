@@ -15,7 +15,7 @@ interface AccessibilitySettingsContextValue {
   reset: () => void;
 }
 
-const STORAGE_KEY = "safepath.accessibility.settings";
+const STORAGE_KEY = "salama-access.accessibility.settings";
 
 const defaultSettings: AccessibilitySettings = {
   textScale: 100,

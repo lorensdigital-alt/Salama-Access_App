@@ -32,7 +32,7 @@ import { PageHeader, StatCard } from "../components/ui/Page";
 import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
 import { getApiErrorMessage } from "../services/api";
-import { assistanceService, buildingService, emergencyService } from "../services/safepath";
+import { assistanceService, buildingService, emergencyService } from "../services/salama-access";
 import type {
   AssistanceRequestResponse,
   AssistanceStatus,
@@ -301,7 +301,7 @@ export function AdminDashboard() {
         <StatCard
           label="Buildings you manage"
           value={ownedBuildings.length}
-          hint={data.buildings.length > ownedBuildings.length ? `${data.buildings.length} total on SafePath` : "All registered buildings"}
+          hint={data.buildings.length > ownedBuildings.length ? `${data.buildings.length} total on Salama Access` : "All registered buildings"}
           icon={<Building2 className="h-5 w-5" />}
         />
         <StatCard

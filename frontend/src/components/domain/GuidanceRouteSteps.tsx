@@ -8,7 +8,7 @@ export function GuidanceRouteSteps({ route }: { route: GuidanceRouteResponse | n
   if (!route) {
     return (
       <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950" role="status">
-        No calculated route is available. Follow official procedures and wait for a qualified responder. SafePath does
+        No calculated route is available. Follow official procedures and wait for a qualified responder. Salama Access does
         not invent an unverified path.
       </div>
     );

@@ -9,7 +9,7 @@ import { Input } from "../components/ui/Form";
 import { PageHeader, StatCard } from "../components/ui/Page";
 import { useAuth } from "../contexts/AuthContext";
 import { getApiErrorMessage } from "../services/api";
-import { buildingService, emergencyService } from "../services/safepath";
+import { buildingService, emergencyService } from "../services/salama-access";
 import type { BuildingDetailResponse, BuildingResponse, EmergencyIncidentResponse } from "../types/domain";
 import { cn } from "../utils/cn";
 
@@ -140,7 +140,7 @@ export function BuildingsPage() {
       {error ? <ErrorState message={error} onRetry={() => void load()} /> : null}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Registered buildings" value={buildings.length} hint="Across the SafePath network" icon={<Building2 className="h-5 w-5" />} />
+        <StatCard label="Registered buildings" value={buildings.length} hint="Across the Salama Access network" icon={<Building2 className="h-5 w-5" />} />
         <StatCard
           label={
             user?.role === "ADMIN" ? "Buildings you manage" : user?.role === "INDIVIDUAL" ? "Your buildings" : "Assigned buildings"

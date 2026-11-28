@@ -134,7 +134,7 @@ export function LandingPage() {
               .
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">
-              SafePath connects people with accessibility needs, building teams, and responders so assistance is specific,
+              Salama Access connects people with accessibility needs, building teams, and responders so assistance is specific,
               coordinated, and accountable — not improvised during the worst moment.
             </p>
 
@@ -170,7 +170,7 @@ export function LandingPage() {
             </div>
           </div>
 
-          <div className="relative" aria-label="Preview of the SafePath command center">
+          <div className="relative" aria-label="Preview of the Salama Access command center">
             <div className="absolute -inset-4 rounded-[2rem] bg-[#123f8f]/5 blur-2xl" aria-hidden="true" />
             <div className="relative rounded-[1.75rem] border border-slate-200 bg-white p-3 shadow-2xl shadow-slate-900/10">
               <div className="rounded-2xl bg-[#0b1f3a] p-5 text-white">
@@ -284,12 +284,12 @@ export function LandingPage() {
       <section id="how-it-works" className="scroll-mt-24 bg-[#f7f9fc]">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#0f766e]">How SafePath works</p>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#0f766e]">How Salama Access works</p>
             <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#0b1f3a] sm:text-4xl">
               A clear path from preparation to confirmation.
             </h2>
             <p className="mt-4 text-base leading-7 text-slate-600">
-              SafePath does not generate unverified routes. It organizes the approved information people already trust —
+              Salama Access does not generate unverified routes. It organizes the approved information people already trust —
               and makes it usable under pressure.
             </p>
           </div>

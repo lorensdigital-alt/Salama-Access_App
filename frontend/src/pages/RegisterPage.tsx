@@ -76,7 +76,7 @@ export function RegisterPage() {
         password,
         phone: phone.trim() || undefined,
       });
-      notify("success", "Account created", `Welcome to SafePath, ${user.firstName}.`);
+      notify("success", "Account created", `Welcome to Salama Access, ${user.firstName}.`);
       navigate("/app/individual", { replace: true });
     } catch (error) {
       const fieldErrors = getFieldErrors(error);
@@ -222,7 +222,7 @@ export function RegisterPage() {
           <CheckboxCard
             checked={acknowledged}
             onChange={setAcknowledged}
-            label="I understand SafePath supports coordination but does not replace emergency services."
+            label="I understand Salama Access supports coordination but does not replace emergency services."
             description="In an immediate life-threatening emergency, call your local emergency number."
           />
           {errors.acknowledged ? (
@@ -251,7 +251,7 @@ export function RegisterPage() {
       </p>
 
       <Link to="/" className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-[#123f8f]">
-        Back to SafePath
+        Back to Salama Access
         <ArrowRight className="h-4 w-4" aria-hidden="true" />
       </Link>
     </div>

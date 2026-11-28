@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { LoginRequest, RegisterRequest, Role, UserResponse } from "../types/domain";
 import { sessionStorageKey } from "../services/api";
-import { authService } from "../services/safepath";
+import { authService } from "../services/salama-access";
 
 interface AuthContextValue {
   token: string | null;
@@ -62,8 +62,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const onUnauthorized = () => logout();
-    window.addEventListener("safepath:unauthorized", onUnauthorized);
-    return () => window.removeEventListener("safepath:unauthorized", onUnauthorized);
+    window.addEventListener("salama-access:unauthorized", onUnauthorized);
+    return () => window.removeEventListener("salama-access:unauthorized", onUnauthorized);
   }, [logout]);
 
   const login = useCallback(async (payload: LoginRequest) => {

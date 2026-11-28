@@ -39,7 +39,7 @@ import { useRealtime } from "../contexts/RealtimeContext";
 import { useToast } from "../contexts/ToastContext";
 import { usePolling } from "../hooks/usePolling";
 import { getApiErrorMessage } from "../services/api";
-import { assistanceService, buildingService, emergencyService } from "../services/safepath";
+import { assistanceService, buildingService, emergencyService } from "../services/salama-access";
 import type {
   AssistanceRequestResponse,
   AssistanceStatus,
@@ -398,7 +398,7 @@ export function ResponderDashboard() {
     liveEvents.push({
       id: `ws-${event.eventId}`,
       at: event.occurredAt,
-      title: incident?.title ?? (event.buildingId ? buildingMap.get(event.buildingId)?.name ?? `Building #${event.buildingId}` : "SafePath"),
+      title: incident?.title ?? (event.buildingId ? buildingMap.get(event.buildingId)?.name ?? `Building #${event.buildingId}` : "Salama Access"),
       message: describeRealtimeEvent(event),
       label: REALTIME_EVENT_LABELS[event.eventType],
       tone: realtimeTone(event.eventType) as LiveTone,

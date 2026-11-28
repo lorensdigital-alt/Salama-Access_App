@@ -39,7 +39,7 @@ import { useToast } from "../contexts/ToastContext";
 import { usePolling } from "../hooks/usePolling";
 import { getApiErrorMessage } from "../services/api";
 import { guidanceService } from "../services/guidance";
-import { assistanceService, buildingService, emergencyService, profileService } from "../services/safepath";
+import { assistanceService, buildingService, emergencyService, profileService } from "../services/salama-access";
 import type {
   AccessibilityProfileResponse,
   AssistanceRequestResponse,
@@ -543,7 +543,7 @@ export function EmergencyDetailPage() {
                         </div>
                         <p className="mt-2 text-sm leading-6 text-slate-800">{update.message}</p>
                         <p className="mt-1 text-[11px] text-slate-400">
-                          {update.authorId ? `Posted by responder #${update.authorId}` : "Posted by SafePath"}
+                          {update.authorId ? `Posted by responder #${update.authorId}` : "Posted by Salama Access"}
                         </p>
                       </div>
                     </li>

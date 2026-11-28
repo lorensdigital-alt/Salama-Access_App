@@ -2,7 +2,7 @@ import { Siren } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { useToast } from "../../contexts/ToastContext";
 import { getApiErrorMessage, getFieldErrors } from "../../services/api";
-import { buildingService, emergencyService } from "../../services/safepath";
+import { buildingService, emergencyService } from "../../services/salama-access";
 import type {
   BuildingDetailResponse,
   BuildingResponse,

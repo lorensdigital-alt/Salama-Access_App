@@ -6,7 +6,7 @@ import { Badge } from "../components/ui/Badge";
 import { ErrorState, PageLoader } from "../components/ui/Feedback";
 import { PageHeader } from "../components/ui/Page";
 import { getApiErrorMessage } from "../services/api";
-import { buildingService, emergencyService } from "../services/safepath";
+import { buildingService, emergencyService } from "../services/salama-access";
 import type { BuildingResponse, EmergencyIncidentResponse } from "../types/domain";
 import { coordinateLabel } from "../utils/format";
 
@@ -139,7 +139,7 @@ export function MapPage() {
               Map is contextual
             </p>
             <p className="mt-1 leading-6">
-              SafePath shows approved building locations and emergency status. It does not generate evacuation routes.
+              Salama Access shows approved building locations and emergency status. It does not generate evacuation routes.
             </p>
           </div>
         </aside>

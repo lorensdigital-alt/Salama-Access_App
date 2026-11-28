@@ -55,7 +55,7 @@ export function AccessibilitySettingsButton({ compact = false }: { compact?: boo
         open={open}
         onClose={() => setOpen(false)}
         title="Accessibility and display"
-        description="These preferences are saved on this device and apply across SafePath pages."
+        description="These preferences are saved on this device and apply across Salama Access pages."
         size="md"
         footer={
           <>

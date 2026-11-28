@@ -29,7 +29,7 @@ import { useToast } from "../contexts/ToastContext";
 import { usePolling } from "../hooks/usePolling";
 import { getApiErrorMessage, getFieldErrors, isNotFound } from "../services/api";
 import { guidanceService } from "../services/guidance";
-import { assistanceService, buildingService, emergencyService, profileService } from "../services/safepath";
+import { assistanceService, buildingService, emergencyService, profileService } from "../services/salama-access";
 import type {
   AccessibilityProfileResponse,
   AssistanceRequestResponse,
@@ -704,14 +704,14 @@ export function IndividualDashboard() {
               </div>
             ) : (
               <p className="mt-4 rounded-xl border border-teal-200 bg-white/70 p-3 text-sm leading-6 text-teal-950">
-                SafePath shows only verified building information. Register your building or check with your building
+                Salama Access shows only verified building information. Register your building or check with your building
                 administrator.
               </p>
             )}
 
             <p className="mt-4 flex items-start gap-2 border-t border-teal-200 pt-3 text-xs leading-5 text-teal-900">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              In an immediate life-threatening emergency, call your local emergency number. SafePath supports coordination,
+              In an immediate life-threatening emergency, call your local emergency number. Salama Access supports coordination,
               not emergency dispatch.
             </p>
           </section>
@@ -733,7 +733,7 @@ export function IndividualDashboard() {
         open={registerOpen}
         onClose={() => setRegisterOpen(false)}
         title="Register a building"
-        description="Link your account to a SafePath building so emergency instructions and incident context are specific to you."
+        description="Link your account to a Salama Access building so emergency instructions and incident context are specific to you."
         size="sm"
         footer={
           <>
