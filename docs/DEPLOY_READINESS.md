@@ -85,7 +85,7 @@ Command: `cd frontend && npm install && npm run build`
 
 These items were **not** run here and are not confirmed:
 
-- Railway build with Java 25 (nixpacks detection) — no Railway account available.
+- Railway build of `backend/Dockerfile` (Java 25) — Docker is not available in this environment, so the image build and health check were not run locally; no Railway account available.
 - Production profile (`prod`) against a real MySQL 8.4 empty database.
 - Live external LLM call — the verified run used the deterministic fallback (AI disabled by default);
   the safety/fallback contract is covered by `AiInstructionSafetyTest`.
