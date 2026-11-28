@@ -2,7 +2,7 @@
 
 **Project:** Salama Access – Inclusive Emergency Response Platform
 **Event:** TechSavanna Hack 1.0
-**Workspace:** `/home/loren/Hack2/salama-access`
+**Workspace:** `/path/to/salama-access`
 **GitHub:** `git@github.com:lorensdigital-alt/Salama-Access_App.git` (main, commit `8423baf`, "Initial commit: Salama Access scaffold")
 **Git config:** `lorensdigital-alt` / `lorensdigitaledge@gmail.com`
 **Report date:** 2026-11-27
@@ -241,7 +241,7 @@ WebSocket: handshake `/ws`, STOMP topic `/topic/emergencies` (JWT required on CO
 ## 8. Database & Configuration
 
 Backend `.env` (gitignored, contains local DB creds):
-- `DB_URL=jdbc:mysql://localhost:3307/salama_access?...`, `DB_USERNAME=salama-access`, `DB_PASSWORD=salama-access`
+- `DB_URL=jdbc:mysql://localhost:3307/salama_access?...`, `DB_USERNAME=<db-user>`, `DB_PASSWORD=<db-password>`
 - `JPA_DDL_AUTO=update` (dev), `prod` uses `validate`
 - `JWT_SECRET` (dev placeholder, must be ≥32 bytes), `JWT_EXPIRATION_MS=86400000`
 - `CORS_ALLOWED_ORIGINS=http://localhost:5173`

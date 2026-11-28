@@ -404,7 +404,7 @@ Bootstrap accounts (from .env, optional):
 4.1 REPOSITORY LAYOUT
 --------------------------------------------------------------------------------
 
-/home/loren/Hack2/salama-access/
+/path/to/salama-access/
   backend/                 Spring Boot Maven module
     pom.xml
     src/main/java/...      Backend source
@@ -503,16 +503,16 @@ Create backend/.env from backend/.env.example:
   SPRING_PROFILES_ACTIVE=dev
   SERVER_PORT=8080
   DB_URL=jdbc:mysql://localhost:3307/salama_access?...
-  DB_USERNAME=salama-access
-  DB_PASSWORD=salama-access
+  DB_USERNAME=<db-user>
+  DB_PASSWORD=<db-password>
   JPA_DDL_AUTO=update
   JWT_SECRET=<32-byte-minimum>
   JWT_EXPIRATION_MS=86400000
   CORS_ALLOWED_ORIGINS=http://localhost:5173
   BOOTSTRAP_ADMIN_EMAIL=admin@salamaaccess.local
-  BOOTSTRAP_ADMIN_PASSWORD=Admin123!
+  BOOTSTRAP_ADMIN_PASSWORD=<choose-a-strong-password>
   BOOTSTRAP_RESPONDER_EMAIL=responder@salamaaccess.local
-  BOOTSTRAP_RESPONDER_PASSWORD=Responder123!
+  BOOTSTRAP_RESPONDER_PASSWORD=<choose-a-strong-password>
   SALAMA_ACCESS_DEMO_ENABLED=true
   SALAMA_ACCESS_DEMO_PASSWORD=Demo123!
   SALAMA_ACCESS_AI_ENABLED=false
@@ -539,11 +539,11 @@ cross-origin.
 
 Option A - Standalone MySQL (used in this setup, port 3307):
 
-  mysqld --initialize-insecure --datadir=/tmp/kilo/mysql-data \
-         --log-error=/tmp/kilo/mysql-err.log
-  mysqld --datadir=/tmp/kilo/mysql-data --port=3307 \
-         --socket=/tmp/kilo/mysql.sock --daemonize
-  mysql --socket=/tmp/kilo/mysql.sock -u root -e "
+  mysqld --initialize-insecure --datadir=/tmp/salama-access/mysql-data \
+         --log-error=/tmp/salama-access/mysql-err.log
+  mysqld --datadir=/tmp/salama-access/mysql-data --port=3307 \
+         --socket=/tmp/salama-access/mysql.sock --daemonize
+  mysql --socket=/tmp/salama-access/mysql.sock -u root -e "
     CREATE DATABASE salama_access CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
     CREATE USER 'salama_access'@'localhost' IDENTIFIED BY 'salama_access';
     GRANT ALL PRIVILEGES ON salama_access.* TO 'salama_access'@'localhost';
@@ -565,7 +565,7 @@ floor plans, guidance rules) is seeded by DemoDataInitializer.
 Backend:
 
   cd backend
-  export PATH=/tmp/kilo/maven/apache-maven-3.9.13/bin:$PATH
+  export PATH=/path/to/maven/bin:$PATH
   mvn clean test              # Compile + run all tests (H2, 53 tests)
   mvn spring-boot:run         # Run backend (needs .env exported + MySQL)
 
