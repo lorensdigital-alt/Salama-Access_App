@@ -34,11 +34,11 @@
 | `DB_URL` | `jdbc:mysql://${{MySQL.MYSQLHOST}}:${{MySQL.MYSQLPORT}}/${{MySQL.MYSQLDATABASE}}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=utf8` | `allowPublicKeyRetrieval=true` is required for Railway MySQL password auth. |
 | `DB_USERNAME` | `${{MySQL.MYSQLUSER}}` | |
 | `DB_PASSWORD` | `${{MySQL.MYSQLPASSWORD}}` | Secret. |
-| `JPA_DDL_AUTO` | `update` | First deploy on an empty database. Switch to `validate` after the schema exists. |
+| `JPA_DDL_AUTO` | `update` | Used with `SPRING_PROFILES_ACTIVE=dev` on the first deploy to create the schema and seed demo data. After the schema exists, set `SPRING_PROFILES_ACTIVE=prod` (which forces `validate`) and remove this variable. |
 | `JWT_SECRET` | (generate 32+ bytes, e.g. `openssl rand -base64 48`) | Must be at least 32 bytes. The app refuses to start in `prod` with the dev secret. |
 | `JWT_EXPIRATION_MS` | `86400000` | 24 hours. |
 | `CORS_ALLOWED_ORIGINS` | `https://<your-frontend>.netlify.app` (or Vercel URL) | Set after the frontend URL is known; see step 4. |
-| `SPRING_PROFILES_ACTIVE` | `prod` | Activates `application-prod.yml` (ddl-auto validate, dev-secret blocked). For a first deploy with an empty DB, use `dev` (or set `JPA_DDL_AUTO=update`) so the schema is created. |
+| `SPRING_PROFILES_ACTIVE` | `dev` | **First deploy on an empty database.** Activates the dev profile: schema is created (`JPA_DDL_AUTO=update`) and the labelled TechSavanna demo data is seeded. Switch to `prod` only after the schema exists. |
 | `SAFEPATH_DEMO_ENABLED` | `true` | Seeds the labelled TechSavanna demo scenario. Disabled automatically in `test`/`prod` profiles; in `dev` it seeds. |
 | `SAFEPATH_DEMO_PASSWORD` | `Demo123!` | Demo account password. Change for any non-demo use. |
 | `SAFEPATH_GUIDANCE_ENABLED` | `true` | |
@@ -52,7 +52,9 @@
 
 5. Deploy. Check the deploy logs for `Started SalamaAccessApplication`.
 
-> **Note on the production profile:** `application-prod.yml` sets `ddl-auto: validate`, which fails on an empty database because no tables exist. For a first deploy against an empty MySQL, either set `SPRING_PROFILES_ACTIVE=dev` with `JPA_DDL_AUTO=update` (seeds demo data), or run once with `JPA_DDL_AUTO=update` then switch to `validate`. Do not change production behaviour silently — confirm the profile before deploying.
+> **Railway MySQL variable names (verified against https://docs.railway.com/databases/mysql):** `MYSQLHOST`, `MYSQLPORT`, `MYSQLUSER`, `MYSQLPASSWORD`, `MYSQLDATABASE`, `MYSQL_URL` (and `MYSQL_PUBLIC_URL` when public access is enabled). These are the names Railway exposes on the MySQL service. `DATABASE_URL` is also provided by some Railway templates but the six names above are the documented, stable ones used in this guide.
+
+> **Profile instruction (one clear rule):** For a first deploy against an empty MySQL database, set `SPRING_PROFILES_ACTIVE=dev` and `JPA_DDL_AUTO=update`. The dev profile creates the schema and seeds the labelled TechSavanna demo data (admin@zetech.demo etc.). Once the schema exists and you are ready for a stricter runtime, switch to `SPRING_PROFILES_ACTIVE=prod` (which sets `ddl-auto: validate` and refuses the development JWT secret) and remove `JPA_DDL_AUTO`. Do not run `prod` against an empty database — it will fail at startup. The production behaviour (`validate`, dev-secret blocked) is intentional and is not changed by this guide.
 
 > **JWT secret:** minimum 32 bytes. The app refuses to start in `prod` with the development secret (`dev-only-...`).
 
