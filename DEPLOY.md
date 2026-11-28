@@ -24,8 +24,7 @@
 
 1. In the same project, **New → GitHub Repo**, select this repository.
 2. Set **Root Directory** to `backend`.
-3. Railway auto-detects Maven. Build command: `mvn -DskipTests package` (or let Railway run `mvn package`). Start command: `java -jar target/salama-access-backend-0.1.0-SNAPSHOT.jar`.
-   - If Railway's default JDK is not 25, set the environment variable `NIXPACKS_JDK_VERSION=25` (or `JAVA_VERSION=25`) on the service, or provide a Dockerfile.
+3. Railway builds from `backend/Dockerfile` (a multi-stage build that pins Java 25 via `eclipse-temurin:25-jdk` / `eclipse-temurin:25-jre`). Because a Dockerfile is present, **no build command or start command override is needed** — leave those blank and let Railway use the Dockerfile. The Dockerfile runs `mvn -B -DskipTests package` and starts `java -jar salama-access-backend-0.1.0-SNAPSHOT.jar`. The app reads `PORT` from the environment (do not hard-code it).
 4. Set the following environment variables on the backend service. Use Railway's **variable references** (e.g. `${{MySQL.MYSQLHOST}}`) where shown:
 
 | Variable | Example / value | Notes |
@@ -72,7 +71,7 @@
 | `VITE_WS_URL` | `wss://<backend>.up.railway.app/ws` | Must use `wss://` in production. |
 | `VITE_BACKEND_TARGET` | (not needed in production) | Only used by the Vite dev proxy. |
 
-6. Deploy. Note the frontend URL.
+6. Deploy. Note the frontend URL. A `frontend/public/_redirects` file (`/* /index.html 200`) is included so single-page routes work on refresh.
 
 ## 4. Set CORS after the frontend URL is known
 
