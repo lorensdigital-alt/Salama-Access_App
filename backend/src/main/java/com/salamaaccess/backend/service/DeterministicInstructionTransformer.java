@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
- * Offline, deterministic transformer. It never adds routes, safety claims or
+ * Deterministic transformer (no external model call). It never adds routes, safety claims or
  * new locations: it only rephrases sentences from the approved instruction and
  * lays them out in accessible formats.
  */

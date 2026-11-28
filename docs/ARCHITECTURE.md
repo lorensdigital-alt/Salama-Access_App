@@ -857,7 +857,7 @@ These invariants are enforced in services, not only in the UI:
 3. **Unknown is unsafe.** `hazardStatus = UNKNOWN` and unverified graph data are excluded.
 4. **Filter before optimize.** Routing eligibility is decided before Dijkstra.
 5. **No LLM safety decisions.** AI formatting is a separate, labelled, validated feature with no access to the decision engine.
-6. **No lift use in fires.** Ordinary lifts are excluded; future evacuation lifts require a separate certified-data feature.
+6. **No lift use in fires.** Ordinary lifts are excluded; future evacuation lifts require a separate verified-data feature.
 7. **No inappropriate stairs.** Wheelchair/mobility requirements and procedure policy exclude unsuitable stair edges.
 8. **Provenance is visible.** Every guidance screen shows `LIVE`, `MANUALLY_REPORTED`, or `LAST_KNOWN`; the demo never claims `LIVE`.
 9. **Manual SOS always remains.** Guidance never removes the existing SOS/escalation path.
