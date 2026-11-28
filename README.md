@@ -507,6 +507,14 @@ npm run verify:browser  # CDP browser workflow
 
 ---
 
+## Known limitations
+
+- **Live updates are filtered in the browser, not on the server.** The backend publishes every event to the shared `/topic/emergencies` STOMP topic. The frontend hides events that are not relevant to the signed-in user, but a signed-in user could still receive events meant for other people over the socket. Server-side filtering of subscriptions is planned.
+- Routes, locations, and hazards are computed over labelled, administrator-approved demo data. They are **SIMULATED / UNVERIFIED** and are not physically verified.
+- No real sensors, ambulances, hospitals, or emergency services are connected.
+- No offline capability; the app requires network access.
+- No certification or compliance claim is made.
+
 ## Status
 
 **Backend, frontend, responsible AI-assisted formats, accessibility settings, deterministic evacuation guidance, and TechSavanna demo workflow implemented and verified. Backend tests, the frontend build, and both live acceptance suites pass.**
