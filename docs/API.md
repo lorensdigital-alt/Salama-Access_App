@@ -990,7 +990,7 @@ curl -s -X POST "$BASE/api/v1/accessibility-profiles" \
 curl -s "$BASE/api/v1/emergencies/active" -H "Authorization: Bearer $TOKEN"
 ```
 
-Building creation requires an `ADMIN` token, and emergency activation requires `ADMIN` or `RESPONDER`; provision those accounts with the bootstrap environment variables described in the README, or use the seeded demo accounts.
+Building creation requires an `ADMIN` token, and emergency activation requires `ADMIN` only; resolution, cancellation, and incident updates require `ADMIN` or `RESPONDER`. Provision those accounts with the bootstrap environment variables described in the README, or use the seeded demo accounts.
 
 ---
 

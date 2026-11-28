@@ -381,7 +381,7 @@ The full ER diagram and relationship explanations are in [docs/ARCHITECTURE.md](
 - Floor-plan upload, graph editing, verification/approval, procedure approval, sensor intake, simulated fire, and hazard injection require `ADMIN` (with building ownership where applicable).
 - Draft graphs are available only to the owning administrator; operational graph reads require the active approved plan and hash. Guidance sessions and audits are readable by the session owner or `ADMIN`/`RESPONDER`; recalculation requires `ADMIN`/`RESPONDER`.
 - Uploads are untrusted: extension, MIME type, and magic bytes must agree; files are stored under generated keys and streamed only through authenticated endpoints.
-- Emergency activation, resolution, cancellation, and incident updates require `ADMIN` or `RESPONDER`.
+- Emergency activation requires `ADMIN` only; resolution, cancellation, and incident updates require `ADMIN` or `RESPONDER`.
 - Assistance requests can be created by any authenticated user for an `ACTIVE` emergency. Pending/detail/acknowledge/status operations for responders require `ADMIN` or `RESPONDER`; an individual can only read their own requests.
 - CORS allowlist from `CORS_ALLOWED_ORIGINS`; include the exact tunnel origin when sharing via Cloudflare. Credentials are enabled, so `*` is rejected and no cookie settings are involved.
 - Startup checks enforce a 32-byte minimum JWT secret and block the dev secret in production.

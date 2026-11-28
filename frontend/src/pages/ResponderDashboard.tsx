@@ -18,7 +18,6 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { ActivateEmergencyDialog } from "../components/domain/ActivateEmergencyDialog";
 import {
   AssistanceStatusBadge,
   IncidentStatusBadge,
@@ -129,7 +128,6 @@ export function ResponderDashboard() {
   const [incidentActionBusy, setIncidentActionBusy] = useState(false);
   const [updateOpen, setUpdateOpen] = useState(false);
   const [updateIncidentId, setUpdateIncidentId] = useState<number | null>(null);
-  const [activateOpen, setActivateOpen] = useState(false);
   const [selectedRequestId, setSelectedRequestId] = useState<number | null>(null);
   const [noteText, setNoteText] = useState("");
   const [requestBusy, setRequestBusy] = useState(false);
@@ -464,13 +462,6 @@ export function ResponderDashboard() {
               icon={<Megaphone className="h-4 w-4" aria-hidden="true" />}
             >
               Post update
-            </Button>
-            <Button
-              variant="danger"
-              onClick={() => setActivateOpen(true)}
-              icon={<Siren className="h-4 w-4" aria-hidden="true" />}
-            >
-              Activate
             </Button>
           </>
         }
@@ -1024,15 +1015,6 @@ export function ResponderDashboard() {
           </div>
         ) : null}
       </Modal>
-
-      <ActivateEmergencyDialog
-        open={activateOpen}
-        buildings={data.buildings}
-        onClose={() => setActivateOpen(false)}
-        onCreated={() => {
-          void load(false);
-        }}
-      />
 
       <IncidentUpdateDialog
         open={updateOpen}
